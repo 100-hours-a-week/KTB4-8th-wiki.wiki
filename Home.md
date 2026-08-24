@@ -49,10 +49,12 @@
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | Ex) React, TypeScript |
-| Backend | Ex) Spring Boot |
-| DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
-AI는 LangGraph, LangSmith
+| Frontend | React |
+| Backend | Spring Boot, java21 |
+| infra | AWS EKS |
+| AI | FastAPI, LangGraph, LangSmith |
+| CI/CD | GitHuB Actions |
+| 외부 API | Gemini, YouTube Data API v3 |
 
 <br>
 
