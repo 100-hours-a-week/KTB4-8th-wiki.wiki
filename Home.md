@@ -24,10 +24,10 @@
 <br>
 
 ## 주요 기능
-- 기능 1 (예: 모임 개설 / 참여 / 삭제)
-- 기능 2
-- 기능 3
-- 기능 4
+- 기능 1 YouTube URL 등록(수집 - Collect)
+- 기능 2 Gemini가 영상을 보고 구조화(분석/추출 - Extract)
+- 기능 3 목록 자동화, 분류, 편집(정리/분류 - Organize)
+- 기능 4 일정 배치, 지도 표시, 조회/수정(플래닝 - Plan)
 
 <br>
 
@@ -52,6 +52,7 @@
 | Frontend | Ex) React, TypeScript |
 | Backend | Ex) Spring Boot |
 | DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
+AI는 LangGraph, LangSmith
 
 <br>
 
