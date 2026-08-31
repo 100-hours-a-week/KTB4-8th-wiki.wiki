@@ -11,3 +11,5 @@
 - ERDCloud 사용 권장
 - 설계의 이유 설명 (ex> FK 관계, 복합키 사용의 이유, 인덱스 설정의 이유, ...)
 - 새로운 개발자가 봐도 이해하기 수월하도록 작성
+
+![alt](<img width="2720" height="942" alt="final-project-8th (1)" src="https://github.com/user-attachments/assets/5d7df059-2370-4fd9-9c00-f7e60a549699" />)
