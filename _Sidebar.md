@@ -30,7 +30,6 @@
 
 <details>
 <summary>인공지능</summary>
-- [[[AI] 모델 API 설계|[AI] 모델 API 설계]
 </details>
 
 <details>
