@@ -8,7 +8,9 @@
 3. [API 역할 및 연동 관계]
 4. [API 요청 및 응답 예시]
 ---
+
 ### 1. API 엔드포인트 목록
+
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
 | POST | /ai/analyze-video | 유튜브 영상 분석 및 요약 |
