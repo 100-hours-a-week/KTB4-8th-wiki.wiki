@@ -36,6 +36,8 @@ class APIResponse(BaseModel, Generic[T]):
 
 </details>
 
+---
+
 **영상 분석 스키마**
 
 유튜브 영상 링크를 기반으로 영상을 요약하는 api 입니다
@@ -44,11 +46,11 @@ class APIResponse(BaseModel, Generic[T]):
 <summary>Pydantic 모델</summary>
 
 ```python
-# 입력
+# 요청
 class AnalyzeVideoRequest(BaseModel):
     video_url: str
 
-# 출력
+# 응답
 class AnalyzeVideoData(BaseModel):
     place_name: str
     region: str
@@ -58,5 +60,7 @@ class AnalyzeVideoData(BaseModel):
     summary: str
 ```
 </details>
+
+---
 
 #### 2-2. 입출력 예시
