@@ -34,6 +34,9 @@ class APIResponse(BaseModel, Generic[T]):
     data: T
 ```
 
+<summary>Pydantic 모델</summary>
+
+
 </details>
 
 #### 2-2. 입출력 예시
