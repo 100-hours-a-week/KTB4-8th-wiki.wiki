@@ -28,7 +28,7 @@
 <details>
 <summary>Pydantic 모델</summary>
 
-'''python
+```python
 class APIResponse(BaseModel, Generic[T]):
     message: str
     data: T
