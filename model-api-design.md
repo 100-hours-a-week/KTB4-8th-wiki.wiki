@@ -11,8 +11,10 @@
 
 ### 1. API 엔드포인트 목록
 
+### 1. API 엔드포인트 목록
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
+| --- | --- | --- |
 | POST | /ai/analyze-video | 유튜브 영상 분석 및 요약 |
 | POST | /ai/verify-place | 장소 검색 및 장소 특이사항 추출 |
 | POST | /ai/extract | 대화 내용 요약 추출 |
