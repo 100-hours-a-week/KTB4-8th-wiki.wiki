@@ -37,6 +37,7 @@ class APIResponse(BaseModel, Generic[T]):
 </details>
 
 **영상 분석 스키마**
+
 유튜브 영상 링크를 기반으로 영상을 요약하는 api 입니다
 
 <details>
