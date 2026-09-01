@@ -25,11 +25,13 @@
 #### 2-1. 스키마
 - 공통 스키마
 
-<detail>
+<details>
 <summary>Pydantic 모델</summary>
+
 class APIResponse(BaseModel, Generic[T]):
     message: str
     data: T
-</detail>
+
+</details>
 
 #### 2-2. 입출력 예시
