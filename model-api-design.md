@@ -23,7 +23,7 @@
 [api 입출력 명세서 스프레드 시트](https://docs.google.com/spreadsheets/d/1ui37GlGUVHzM5lS3ZZE8TauRGyU035JWdjBCJ16TUOk/edit?gid=1878554884#gid=1878554884)
 
 #### 2-1. 스키마
-** 공통 스키마 **
+**공통 스키마**
 
 <details>
 <summary>Pydantic 모델</summary>
@@ -35,9 +35,9 @@ class APIResponse(BaseModel, Generic[T]):
 ```
 
 </details>
-유튜브 영상 링크를 기반으로 영상을 요약하는 api 입니다
-** 영상 분석 스키마 **
 
+**영상 분석 스키마**
+유튜브 영상 링크를 기반으로 영상을 요약하는 api 입니다
 
 <details>
 <summary>Pydantic 모델</summary>
@@ -56,6 +56,6 @@ class AnalyzeVideoData(BaseModel):
     confidence: float
     summary: str
 ```
-
 </details>
+
 #### 2-2. 입출력 예시
