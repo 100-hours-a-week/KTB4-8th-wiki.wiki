@@ -24,6 +24,7 @@
 
 #### 2-1. 스키마
 - 공통 스키마
+
 <detail>
 <summary>Pydantic 모델</summary>
 class APIResponse(BaseModel, Generic[T]):
