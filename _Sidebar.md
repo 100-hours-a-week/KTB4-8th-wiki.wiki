@@ -15,3 +15,23 @@
 - [[스프린트 백로그|Sprint‐Backlog]]
 
 </details>
+
+<details>
+<summary>개발 위키</summary>
+</details>
+
+<details>
+<summary>프론트엔드</summary>
+</details>
+
+<details>
+<summary>백엔드</summary>
+</details>
+
+<details>
+<summary>인공지능</summary>
+</details>
+
+<details>
+<summary>클라우드</summary>
+</details>
