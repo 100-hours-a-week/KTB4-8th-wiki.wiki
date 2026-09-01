@@ -32,6 +32,7 @@
 class APIResponse(BaseModel, Generic[T]):
     message: str
     data: T
+```
 
 </details>
 
