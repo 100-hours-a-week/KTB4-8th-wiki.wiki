@@ -6,11 +6,14 @@
 > 본 문서는 「KeepGo」의 API 설계서 입니다.
 
 ### 목차
+
 ---
+
 1. [API 엔드포인트 목록](#1-api-엔드포인트-목록)
 2. [API 입출력 명세](#2-api-입출력-명세)
 3. [API 역할 및 연동 관계](#3-api-역할-및-연동-관계)
 4. [API 요청 및 응답 예시](#4-api-요청-및-응답-예시)
+
 ---
 
 ### 1. API 엔드포인트 목록
@@ -22,6 +25,8 @@
 | POST | /ai/extract | 사용자 발화에서 슬롯·정성 조건 추출 |
 | POST | /ai/rerank | 정성 조건 기준으로 후보 장소 재순위 |
 | POST | /ai/compose-course | 재순위 결과로 코스 조합·제목 생성 |
+
+---
 
 ### 2. API 입출력 명세
 
@@ -39,6 +44,7 @@ from pydantic import BaseModel, Field
 
 T = TypeVar("T")
 
+---
 
 class APIResponse(BaseModel, Generic[T]):
     """모든 엔드포인트가 공유하는 응답 envelope"""
@@ -47,6 +53,8 @@ class APIResponse(BaseModel, Generic[T]):
 </code></pre>
 
 </details>
+
+---
 
 #### 2-2) 영상 분석
 
@@ -84,6 +92,8 @@ AnalyzeVideoResponse = APIResponse[AnalyzeVideoData]
 </code></pre>
 
 </details>
+
+---
 
 #### 2-3) 장소 검증
 
@@ -128,6 +138,8 @@ VerifyPlaceResponse = APIResponse[VerifyPlaceData]
 </code></pre>
 
 </details>
+
+---
 
 #### 2-4) 슬롯 추출
 
@@ -181,6 +193,8 @@ ExtractResponse = APIResponse[ExtractData]
 
 </details>
 
+---
+
 #### 2-5) 재순위
 
 정성 조건과 후보 목록을 받아 후보별 적합도 점수와 근거를 반환합니다.
@@ -225,6 +239,8 @@ RerankResponse = APIResponse[RerankData]
 </code></pre>
 
 </details>
+
+---
 
 #### 2-6) 코스 조합
 
@@ -280,6 +296,8 @@ ComposeCourseResponse = APIResponse[ComposeCourseData]
 
 </details>
 
+---
+
 ### 3. API 역할 및 연동 관계
 
 #### 3-1) 시스템 아키텍처
@@ -303,6 +321,8 @@ Backend
   └─→ 지역 DB     (지역명 ↔ 좌표 변환, 지도 API 프록시)
 ```
 
+---
+
 #### 3-2) 컴포넌트 역할 분리
 
 **AI Server**
@@ -322,6 +342,8 @@ Backend
 **지역 DB**
 - 저장 데이터: 법정동코드 기준 시도·시군구·읍면동·좌표
 - 사용처: 챗봇에서 지역명 슬롯을 좌표로 변환할 때 (지도 API 대신 자체 DB 우선 조회)
+
+---
 
 ### 4. API 요청 및 응답 예시
 
@@ -514,6 +536,8 @@ Backend
   }
 }
 ```
+
+---
 
 ### Status Code
 
