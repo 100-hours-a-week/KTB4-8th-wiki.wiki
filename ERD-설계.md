@@ -17,17 +17,115 @@
 
 ### User
 
+- 서비스의 사용자를 모델링한 테이블입니다.
+- 컬럼 목록:
+
+| 컬럼명 | 설명 |
+| ----- | --- |
+| id | 설명 |
+| image_id | 설명 |
+| nickname | 설명 |
+| event_noti_agreed | 설명 |
+| analysis_noti_agreed | 설명 |
+| context | 설명 |
+
 ### Content (Place, Event, Course)
+
+- 서비스의 사용자를 모델링한 테이블입니다.
+- 컬럼 목록:
+
+| 컬럼명 | 설명 |
+| ----- | --- |
+| id | 설명 |
+| name | 설명 |
+| description | 설명 |
+| type | 설명 |
+
+   - Place 추가 컬럼 목록:
+      | 컬럼명 | 설명 |
+      | ----- | --- |
+      | image_id | --- |
+      | category | --- |
+      | google_place_id | --- |
+
+   - Event 추가 컬럼 목록:
+      | 컬럼명 | 설명 |
+      | ----- | --- |
+      | image_id | --- |
+      | place_id | --- |
+      | start_date | --- |
+      | end_date | --- |
+      | category | --- |
+
+   - Course 추가 컬럼 목록:
+      | 컬럼명 | 설명 |
+      | ----- | --- |
+      | area | --- |
+      | schedule_start_date | --- |
+      | schedule_end_date | --- |
 
 ### Collection
 
+- 서비스의 사용자를 모델링한 테이블입니다.
+- 컬럼 목록:
+
+| 컬럼명 | 설명 |
+| ----- | --- |
+| id | 설명 |
+| name | 설명 |
+| type | 설명 |
+
 ### Noti
+
+- 서비스의 사용자를 모델링한 테이블입니다.
+- 컬럼 목록:
+
+| 컬럼명 | 설명 |
+| ----- | --- |
+| id | 설명 |
+| user_id | 설명 |
+| event_id | 설명 |
+| sync_id | 설명 |
+| issued_at | 설명 |
+| type | 설명 |
+| title | 설명 |
+| content | 설명 |
 
 ### Chat
 
+- 서비스의 사용자를 모델링한 테이블입니다.
+- 컬럼 목록:
+
+| 컬럼명 | 설명 |
+| ----- | --- |
+| id | 설명 |
+| user_id | 설명 |
+| content | 설명 |
+| by_bot | 설명 |
+| created_at | 설명 |
+
 ### Video
 
+- 서비스의 사용자를 모델링한 테이블입니다.
+- 컬럼 목록:
+
+| 컬럼명 | 설명 |
+| ----- | --- |
+| id | 설명 |
+| analysis_state | 설명 |
+| link | 설명 |
+
 ### VideoAnalysis
+
+- 서비스의 사용자를 모델링한 테이블입니다.
+- 컬럼 목록:
+
+| 컬럼명 | 설명 |
+| ----- | --- |
+| id | 설명 |
+| video_id | 설명 |
+| content_id | 설명 |
+| content_type | 설명 |
 
 ## 기타 테이블
 
