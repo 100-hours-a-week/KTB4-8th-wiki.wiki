@@ -30,8 +30,8 @@
 
 <details>
 <summary>인공지능</summary>
-
 - [[모델 api|model-api-design]]
+- [[모델 추론 성능 최적화|Model-Inference-Performance-Optimization]]
 </details>
 
 <details>
