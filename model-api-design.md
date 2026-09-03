@@ -60,10 +60,8 @@ class APIResponse(BaseModel, Generic[T]):
 
 유튜브 쇼츠 URL을 받아 장소 정보를 구조화해 반환합니다.
 
-> [!TIP]
 > 요청 데이터 : 영상 URL
 
-> [!TIP]
 > 응답 데이터 : 장소명·지역·카테고리·행사기간·신뢰도·요약
 
 > [!NOTE]
@@ -99,10 +97,8 @@ AnalyzeVideoResponse = APIResponse[AnalyzeVideoData]
 
 분석된 장소명·지역으로 실제 존재 여부와 영업시간, 좌표를 확인합니다.
 
-> [!TIP]
 > 요청 데이터 : 장소명(필수), 지역·요약(선택)
 
-> [!TIP]
 > 응답 데이터 : 존재 여부, 장소 후보 목록(장소명·주소·영업시간·좌표)
 
 > [!NOTE]
@@ -145,10 +141,8 @@ VerifyPlaceResponse = APIResponse[VerifyPlaceData]
 
 사용자 발화에서 대화 슬롯과 정성 조건을 추출합니다.
 
-> [!TIP]
 > 요청 데이터 : 발화, 오늘 날짜, 이전 슬롯 상태(필수), 이전 정성 조건(선택)
 
-> [!TIP]
 > 응답 데이터 : 갱신된 슬롯, 정성 조건, 봇 메시지, 선호
 
 > [!NOTE]
@@ -199,10 +193,8 @@ ExtractResponse = APIResponse[ExtractData]
 
 정성 조건과 후보 목록을 받아 후보별 적합도 점수와 근거를 반환합니다.
 
-> [!TIP]
 > 요청 데이터 : 정성 조건, 후보 목록(장소 요약 포함), 선호
 
-> [!TIP]
 > 응답 데이터 : 후보별 점수·근거
 
 <details>
@@ -246,10 +238,8 @@ RerankResponse = APIResponse[RerankData]
 
 재순위 결과를 조건에 맞는 코스로 묶고 제목을 생성합니다.
 
-> [!TIP]
 > 요청 데이터 : 재순위 결과·정성 조건(필수), 선호·외출 가능 시간·카테고리(선택)
 
-> [!TIP]
 > 응답 데이터 : 코스 목록 (제목 + 포함 장소)
 
 > [!NOTE]
