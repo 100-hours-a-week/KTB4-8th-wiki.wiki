@@ -20,11 +20,11 @@
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
 | --- | --- | --- |
-| POST | /ai/analyze-video | 유튜브 쇼츠 영상 분석 (장소명·지역·카테고리·행사기간 추출) |
-| POST | /ai/verify-place | 장소 존재 여부·영업시간 검증 및 좌표 조회 |
-| POST | /ai/extract | 사용자 발화에서 슬롯·정성 조건 추출 |
-| POST | /ai/rerank | 정성 조건 기준으로 후보 장소 재순위 |
-| POST | /ai/compose-course | 재순위 결과로 코스 조합·제목 생성 |
+| POST | /v1/analyze-video | 유튜브 쇼츠 영상 분석 (장소명·지역·카테고리·행사기간 추출) |
+| POST | /v1/verify-place | 장소 존재 여부·영업시간 검증 및 좌표 조회 |
+| POST | /v1/extract | 사용자 발화에서 슬롯·정성 조건 추출 |
+| POST | /v1/rerank | 정성 조건 기준으로 후보 장소 재순위 |
+| POST | /v1/compose-course | 재순위 결과로 코스 조합·제목 생성 |
 
 ---
 
