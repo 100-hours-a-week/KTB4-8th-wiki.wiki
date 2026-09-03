@@ -11,20 +11,39 @@
 # 테이블 정의서
   - 각 테이블의 상세 정의를 표나 문장 형태로 작성
   - 테이블별로 설명, 컬럼 목록, PK/FK 여부, 기능적 역할 명시
-
   - 컬럼의 데이터 타입 선택 근거도 필요 시 언급
 
 ## 메인 테이블
 
 ### User
 
-### Content
+### Content (Place, Event, Course)
+
+### Collection
 
 ### Noti
 
+### Chat
+
+### Video
+
+### VideoAnalysis
+
+## 기타 테이블
+
+| 테이블명 | 설명 |
+| ----- | --- |
+| Invitation | 설명 |
+| Image | 설명 |
+| Chat | 설명 |
+| Ad | 설명 |
+| CourseElement | 설명 |
+| Sync | 설명 |
+| CollectionMembership |
+
 # 설계 근거 및 향후 확장성
   - 주요 테이블/관계 설계 근거 정리
-  - 해당 모델이 향후 요구 변화나 데이터 증가에 어떻게 대비할 수 있는지  언급
+  - 해당 모델이 향후 요구 변화나 데이터 증가에 어떻게 대비할 수 있는지 언급
 
 - 요구사항에 맞춰 ERD 설계 진행
 - ERDCloud 사용 권장
