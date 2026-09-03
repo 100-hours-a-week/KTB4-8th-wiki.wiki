@@ -1,4 +1,5 @@
 작성일 : 2026년 9월 1일
+
 작성자 : hayes.yu, amy.kim
 
 > [!IMPORTANT]
