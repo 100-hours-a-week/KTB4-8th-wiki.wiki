@@ -175,7 +175,7 @@ class Slots(BaseModel):
 class ExtractRequest(BaseModel):
     """슬롯 추출 요청 모델"""
     chat: str = Field(..., description="사용자 발화")
-    date: str = Field(..., description="오늘 날짜 (상대 표현 변환 기준)")
+    date: date = Field(..., description="오늘 날짜 (상대 표현 변환 기준)")
     prev_slots: Slots = Field(..., description="이전 턴까지 채워진 슬롯 상태")
     prev_query: Optional[str] = Field(default=None, description="이전 턴까지의 정성 조건")
 
