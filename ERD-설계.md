@@ -5,12 +5,13 @@
 <details>
   <summary>PNG로 보기</summary>
 
-  ![예시 이미지](https://github.com/user-attachments/assets/f6fe171e-1b8e-4c51-aa10-ad3a4fe52f43)
+  ![ERD PNG](https://github.com/user-attachments/assets/6e6da63d-9716-472e-b0d7-a6906e75657e)
 </details>
 
 # 테이블 정의서
   - 각 테이블의 상세 정의를 표나 문장 형태로 작성
   - 테이블별로 설명, 컬럼 목록, PK/FK 여부, 기능적 역할 명시
+
   - 컬럼의 데이터 타입 선택 근거도 필요 시 언급
 
 ## 메인 테이블
