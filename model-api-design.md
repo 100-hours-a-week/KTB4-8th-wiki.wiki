@@ -448,7 +448,7 @@ Backend
 {
   "chat": "조용한 카페 위주로 두세 시간 정도 볼 거야",
   "date": "2026-09-01",
-  "prev_slots": {
+  "prev_slot": {
     "origin": null,
     "region": "성수",
     "datetime": "2026-09-06",
@@ -464,7 +464,7 @@ Backend
 {
   "message": "extract_success",
   "data": {
-    "slots": {
+    "slot": {
       "origin": null,
       "region": "성수",
       "datetime": "2026-09-06",
@@ -497,7 +497,7 @@ Backend
 {
   "message": "rerank_success",
   "data": {
-    "ranked": [
+    "places": [
       { "place_id": "p001", "score": 92, "reason": "좌석 간격이 넓고 소음이 적어 조용한 조건에 부합" },
       { "place_id": "p002", "score": 60, "reason": "붐비고 웨이팅이 길어 조용한 조건과 거리" }
     ]
@@ -511,7 +511,7 @@ Backend
 요청 예시
 ```json
 {
-  "ranked": [
+  "places": [
     { "place_id": "p001", "place_name": "성수 A카페", "score": 92,  "reason": "좌석 간격이 넓고 소음이 적어 조용한 조건에 부합" },
     { "place_id": "p003", "place_name": "성수 books", "score": 85,  "reason": "붐비고 웨이팅이 길어 조용한 조건과 거리"  }
   ],
