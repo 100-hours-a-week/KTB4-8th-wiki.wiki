@@ -511,9 +511,9 @@ Backend
 요청 예시
 ```json
 {
-  "ranked_candidates": [
-    { "place_id": "p001", "place_name": "성수 A카페", "score": 92 },
-    { "place_id": "p003", "place_name": "성수 books", "score": 85 }
+  "ranked": [
+    { "place_id": "p001", "place_name": "성수 A카페", "score": 92,  "reason": "좌석 간격이 넓고 소음이 적어 조용한 조건에 부합" },
+    { "place_id": "p003", "place_name": "성수 books", "score": 85,  "reason": "붐비고 웨이팅이 길어 조용한 조건과 거리"  }
   ],
   "query": "조용한",
   "preference": "조용한 분위기 선호",
