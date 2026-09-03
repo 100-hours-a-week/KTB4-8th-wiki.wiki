@@ -23,8 +23,6 @@
 <details>
 <summary>프론트엔드</summary>
 
-- [[기술검토 및 스택 선정|Frontend Wiki - 1 Step]]
-
 </details>
 
 <details>
