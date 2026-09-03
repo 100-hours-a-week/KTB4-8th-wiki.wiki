@@ -1,4 +1,7 @@
 - ERD 다이어그램
+
+<img width="2270" height="1162" alt="8조 ERD 2609031032" src="https://github.com/user-attachments/assets/f6fe171e-1b8e-4c51-aa10-ad3a4fe52f43" />
+
 - 테이블 정의서
   - 각 테이블의 상세 정의를 표나 문장 형태로 작성
   - 테이블별로 설명, 컬럼 목록, PK/FK 여부, 기능적 역할 명시
@@ -11,5 +14,3 @@
 - ERDCloud 사용 권장
 - 설계의 이유 설명 (ex> FK 관계, 복합키 사용의 이유, 인덱스 설정의 이유, ...)
 - 새로운 개발자가 봐도 이해하기 수월하도록 작성
-
-![alt](<img width="2720" height="942" alt="final-project-8th (1)" src="https://github.com/user-attachments/assets/5d7df059-2370-4fd9-9c00-f7e60a549699" />)
