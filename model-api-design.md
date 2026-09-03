@@ -300,13 +300,13 @@ Frontend
   ↕
 Backend
   ├─(콘텐츠 수집)→ AI Server
-  │   ├─→ POST /ai/analyze-video   (영상 분석)
-  │   └─→ POST /ai/verify-place    (장소 검증, 분석 결과를 이어서 전달)
+  │   ├─→ POST /v1/analyze-video   (영상 분석)
+  │   └─→ POST /v1/verify-place    (장소 검증, 분석 결과를 이어서 전달)
   │
   ├─(챗봇 추천)→ AI Server
-  │   ├─→ POST /ai/extract         (슬롯 추출)
-  │   ├─→ POST /ai/rerank          (재순위, 1차 필터링 결과를 전달)
-  │   └─→ POST /ai/compose-course  (코스 조합)
+  │   ├─→ POST /v1/extract         (슬롯 추출)
+  │   ├─→ POST /v1/rerank          (재순위, 1차 필터링 결과를 전달)
+  │   └─→ POST /v1/compose-course  (코스 조합)
   │
   ├─→ 보관함 DB   (분석·검증 결과 저장, 반경 기준 1차 필터링 조회)
   └─→ 지역 DB     (지역명 ↔ 좌표 변환, 지도 API 프록시)
