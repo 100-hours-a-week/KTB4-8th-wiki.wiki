@@ -143,9 +143,9 @@
 
 | 엔드포인트 | 현재(API) | 로컬 전환 후 | 개선폭 |
 | --- | --- | --- | --- |
-| /ai/extract | | | |
-| /ai/rerank | | | |
-| /ai/compose-course | | | |
+| /v1/extract | | | |
+| /v1/rerank | | | |
+| /v1/compose-course | | | |
 
 ### 4-2) 기대 처리량
 
@@ -176,9 +176,9 @@
 
 | 엔드포인트 | 측정 지표 | 채택 기준 |
 | --- | --- | --- |
-| /ai/extract | Gemini 결과 대비 슬롯 값 일치율 | |
-| /ai/rerank | 블라인드 비교 평가 선호도 | |
-| /ai/compose-course | 블라인드 비교 평가 선호도 | |
+| /v1/extract | Gemini 결과 대비 슬롯 값 일치율 | |
+| /v1/rerank | 블라인드 비교 평가 선호도 | |
+| /v1/compose-course | 블라인드 비교 평가 선호도 | |
 
 ### 비고
 
