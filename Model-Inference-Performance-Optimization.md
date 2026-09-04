@@ -32,8 +32,8 @@
 
 ### 1-2) 모델 비교표
 
-> [!NOTE]
-> 전부 빈칸. 팀에서 후보 모델을 조사해 채웁니다.
+<img width="1190" height="590" alt="image" src="https://github.com/user-attachments/assets/dafea782-b1f7-4ce1-ab46-03f7f96295de" />
+<img width="989" height="490" alt="image" src="https://github.com/user-attachments/assets/cb2de09d-c1d1-4ce8-941d-c0c0900404da" />
 
 | 비교 항목 | Gemini (현재) | 후보 1 | 후보 2 | 후보 3 |
 | --- | --- | --- | --- | --- |
