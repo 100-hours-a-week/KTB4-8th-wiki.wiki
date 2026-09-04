@@ -34,6 +34,7 @@
 
 - [[ [AI] 모델 API 설계|model-api-design]]
 - [[ [AI] 모델 추론 성능 최적화|Model-Inference-Performance-Optimization]]
+- [[ [AI] 서비스 아키텍처 모듈화|Service-Architecture-Modularization]]
 
 </details>
 
