@@ -35,6 +35,24 @@
 <img width="1190" height="590" alt="image" src="https://github.com/user-attachments/assets/dafea782-b1f7-4ce1-ab46-03f7f96295de" />
 <img width="989" height="490" alt="image" src="https://github.com/user-attachments/assets/cb2de09d-c1d1-4ce8-941d-c0c0900404da" />
 
+자체 평가기
+
+| 비교 항목 | **Gemini 3.5 Flash-Lite** | **Qwen3-14B INT4** | **Qwen3-8B INT4** | **Qwen3-8B INT8** | **Kanana 1.5 8B INT4** | **Kanana 1.5 8B INT8** | **Mi:dm 2.0 INT4** | **Mi:dm 2.0 INT8** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Latency P50** | **0.68s** | 8.68s | 4.19s | 5.99s | 4.15s | 4.83s | 10.64s | 6.41s |
+| **Latency P95** | **0.84s** | 15.36s | 9.75s | 14.42s | 7.43s | 11.28s | 16.58s | 6.41s |
+| **평균 생성 속도** | 측정 불가(API) | 3.07 tok/s | 4.92 tok/s | 4.30 tok/s | **5.71 tok/s** | 5.23 tok/s | 1.97 tok/s | 3.26 tok/s |
+| **Peak GPU Memory** | - | 9.55GB | 5.84GB | 9.19GB | **5.50GB** | 8.58GB | 7.40GB | 12.13GB |
+| **Model Footprint** | - | 9.05GB | 5.55GB | 8.79GB | **5.21GB** | 5.46GB | 6.88GB | 11.76GB |
+| **평균 Primary Score** | **0.987** | 0.948 | 0.948 | 0.897 | 0.877 | 0.888 | 0.935 | 0.865 |
+| **Schema Valid** | **100%** | 100% | 100% | 100% | 100% | 100% | 95% | 92.5% |
+
+> **측정 기준:** Reasoning, Classification, Extraction, Generation, Tool Calling 각 10개씩 총 50개 케이스의 결과를 집계했다.  
+> Latency는 이상치 영향을 줄이기 위해 중앙값(P50)을 대표값으로 사용하고, 서비스 안정성 비교를 위해 P95도 함께 표시했다.  
+> Gemini는 외부 API를 사용했기 때문에 로컬 GPU 메모리와 `tokens/s`는 동일한 방식으로 측정하지 않았다.
+
+벤치마크 문서 비교
+
 | 비교 항목 | Gemini 3.5 Flash-Lite (현재) | Qwen3-14B | Qwen3-8B | Kanana 1.5 8B | Mi:dm 2.0 Base
 | -- | -- | -- | -- | -- | --
 | 파라미터 수 | 비공개 | 14.8B | 8.2B | 약 8B | 11.5B
