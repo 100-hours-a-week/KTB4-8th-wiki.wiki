@@ -35,13 +35,15 @@
 <img width="1190" height="590" alt="image" src="https://github.com/user-attachments/assets/dafea782-b1f7-4ce1-ab46-03f7f96295de" />
 <img width="989" height="490" alt="image" src="https://github.com/user-attachments/assets/cb2de09d-c1d1-4ce8-941d-c0c0900404da" />
 
-| 비교 항목 | Gemini (현재) | 후보 1 | 후보 2 | 후보 3 |
-| --- | --- | --- | --- | --- |
-| 파라미터 수 | - | | | |
-| 요구 GPU 메모리 | - | | | |
-| 지연 시간 | | | | |
-| 처리량 (초당 요청 수) | | | | |
-| 호출당 비용 | | | | |
+| 비교 항목 | Gemini 3.5 Flash-Lite (현재) | Qwen3-14B | Qwen3-8B | Kanana 1.5 8B | Mi:dm 2.0 Base
+| -- | -- | -- | -- | -- | --
+| 파라미터 수 | 비공개 | 14.8B | 8.2B | 약 8B | 11.5B
+| 요구 GPU 메모리 | - | BF16 약 28.4~33.3GB | BF16 약 15.9~20.3GB | BF16 Weight 약 16.1GB | BF16 Weight 약 23.1GB
+| 권장 GPU VRAM | - | 48GB 이상 | 24GB 최소 / 48GB 권장 | 24GB 최소 / 48GB 권장 | 48GB 권장
+| 지연 시간 | API 환경에 따라 변동 | 약 43.5초* | 약 25.1초* | 동일 조건 실측 필요 | 동일 조건 실측 필요
+| 처리량 (초당 요청 수) | 고정 RPS 비공개 | 약 0.023 req/s* | 약 0.040 req/s* | 동일 조건 실측 필요 | 동일 조건 실측 필요
+| 출력 처리 속도 | 약 350 tok/s | 47.1 tok/s* | 81.7 tok/s* | 동일 조건 실측 필요 | 동일 조건 실측 필요
+| 호출당 비용 | Input $0.30/1M tokens + Output $2.50/1M tokens | GPU 시간당 비용 ÷ 시간당 요청 수 | GPU 시간당 비용 ÷ 시간당 요청 수 | GPU 시간당 비용 ÷ 시간당 요청 수 | GPU 시간당 비용 ÷ 시간당 요청 수
 
 **각 항목을 보는 이유**
 - **파라미터 수 / 요구 GPU 메모리** — 보유 가능한 GPU에 올라가는지가 로컬 전환 가능 여부를 결정
