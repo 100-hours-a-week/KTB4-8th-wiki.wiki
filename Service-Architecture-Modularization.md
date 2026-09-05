@@ -2,6 +2,9 @@
 작성자 : hayes.yu, amy.kim
 
 > [!IMPORTANT]
+> 2026/09/01 최초 작성
+> 2026/09/05 수정 — 엔드포인트 통합 및 벡터 DB(Pinecone) 구성 반영
+>
 > KeepGo는 AI 추론 기능을 **별도 서비스(AI Server)로 분리**하고, 그 내부를 **계층형 모듈**로 나눠 설계했습니다. 이 문서는 그 경계를 어떤 기준으로 정했고, 왜 그렇게 나누는 것이 우리 서비스에 맞는지를 정리합니다.
 
 ### 목차
@@ -82,21 +85,21 @@ app/
 │   ├── analyze_video.py
 │   ├── verify_place.py
 │   ├── extract.py
-│   ├── rerank.py
-│   └── compose_course.py
+│   ├── recommend_courses.py
+│   └── embed_places.py
 │
 ├── services/                    태스크 로직 — 각 엔드포인트의 처리 흐름
 │   ├── analyze_video.py           영상 분석 + 카테고리 정규화(AI-003)
 │   ├── verify_place.py            웹검색 검증 + 좌표 조회
 │   ├── extract.py                 슬롯·정성 조건 추출
-│   ├── rerank.py                  재순위 + 응답 검증(AI-010)
-│   └── compose_course.py          코스 조합 + 제목 생성
+│   ├── recommend_courses.py       후보 압축 → 재순위 → 코스 조합 → 이동시간 계산 → 검증(AI-010)
+│   └── embed_places.py            장소 요약 임베딩 저장
 │
 ├── prompts/                     프롬프트 템플릿 — 가장 자주 바뀌는 부분
 │   ├── analyze_video.py
 │   ├── extract.py
-│   ├── rerank.py
-│   └── compose_course.py
+│   ├── rerank.py                  적합도 판단
+│   └── compose_course.py          코스 조합 + 제목 생성
 │
 ├── models/                      LLM 추론 추상화
 │   ├── base.py                    추론 인터페이스 정의
@@ -106,18 +109,18 @@ app/
 │
 ├── retrieval/                   벡터 검색 (정성 조건 기반 후보 압축)
 │   ├── embedder.py                텍스트 → 임베딩 변환
-│   └── pinecone_store.py          Pinecone 색인·유사도 검색
+│   └── pinecone_store.py          Pinecone 임베딩 저장·유사도 검색
 │
 ├── integrations/                외부 API 클라이언트
-│   └── map_client.py              지도 API (좌표·주소 조회)
+│   └── map_client.py              지도 API (좌표·주소 조회, 이동 시간 계산)
 │
 ├── schemas/                     데이터 계약 — 백엔드와 공유하는 요청·응답 모델
 │   ├── common.py                  APIResponse 래퍼
 │   ├── analyze_video.py
 │   ├── verify_place.py
 │   ├── extract.py
-│   ├── rerank.py
-│   └── compose_course.py
+│   ├── recommend_courses.py
+│   └── embed_places.py
 │
 └── core/                        공통 설정·유틸
     ├── config.py                  환경변수·모델명·타임아웃
@@ -211,7 +214,7 @@ LLM 호출은 외부 의존이라 실패율이 구조적으로 높습니다 — 
 
 ### 2-6) 모델 교체를 격리할 수 있다
 
-2단계에서 `extract`·`rerank`·`compose-course`를 로컬 모델로 전환하는 검증을 계획하고 있습니다.
+2단계에서 `extract`와 `recommend-courses` 내부의 LLM 호출을 로컬 모델로 전환하는 검증을 계획하고 있습니다.
 
 **분리하지 않았다면** — 백엔드 코드가 "지금 Gemini를 쓰는지 로컬 모델을 쓰는지", "폴백은 어떻게 하는지"를 전부 알아야 합니다. 모델 관련 관심사가 비즈니스 로직에 스며들어, 나중에 되돌리기 어려워집니다.
 
@@ -227,7 +230,7 @@ LLM 호출은 외부 의존이라 실패율이 구조적으로 높습니다 — 
 | --- | --- | --- |
 | **Frontend** | 화면 렌더링, 사용자 입력 수집 | 표현 계층 |
 | **Backend** | 사용자 요청 처리, AI Server 호출 오케스트레이션, 데이터 저장·조회, 지역명↔좌표 변환(AI-007), 좌표 반경 1차 필터링(AI-008), SSE 스트리밍(AI-011) | 비즈니스 로직과 데이터 소유권을 한곳에 모음 |
-| **AI Server** | 5개 엔드포인트 제공. 프롬프트 구성 → 모델 호출 → 응답 검증 → 스키마 변환 | [2번](#2-ai-server를-분리한-이유) 참조 |
+| **AI Server** | 5개 엔드포인트 제공. 프롬프트 구성 → 모델 호출 → 응답 검증 → 스키마 변환. 코스 추천은 후보 압축·조합·이동시간 계산·검증까지 내부에서 완결 | [2번](#2-ai-server를-분리한-이유) 참조 |
 | **로컬 LLM 서버** | 모델 가중치를 GPU에 적재하고 추론만 수행 | GPU 점유·상시 기동이 필요해 스케일 기준이 다름 |
 | **Pinecone** | 장소 요약 임베딩 저장, 정성 조건과 유사한 후보 검색 | 검색 인덱스는 AI의 관심사. 백엔드가 임베딩·유사도를 알 필요가 없음. 관리형이라 운영 부담도 없음 |
 | **MySQL** | 보관함·지역 데이터 저장 (원본) | Backend가 소유. AI Server는 직접 접근하지 않음 |
@@ -277,8 +280,8 @@ LLM 호출은 외부 의존이라 실패율이 구조적으로 높습니다 — 
 
 | | 내용 |
 | --- | --- |
-| 담당 | 텍스트 임베딩 생성, Pinecone 색인·유사도 검색 |
-| 담당하지 않음 | 어떤 후보를 최종 선택할지 판단(그건 `services/rerank.py`) |
+| 담당 | 텍스트 임베딩 생성, Pinecone 저장·유사도 검색 |
+| 담당하지 않음 | 어떤 후보를 최종 선택할지 판단(그건 `services/recommend_courses.py`) |
 | 분리 이유 | 벡터 DB를 교체하거나(Pinecone → 다른 벡터 DB) 임베딩 모델을 바꿔도 `services/`가 영향받지 않게 격리 |
 
 **`integrations/` — 외부 API 클라이언트**
@@ -334,11 +337,11 @@ class InferenceModel(Protocol):
 요청·응답 스키마가 `docs/wiki_api_design.md`에 Pydantic으로 고정되어 있습니다. 두 서비스는 **이 스키마만 지키면 서로의 내부 구현을 전혀 몰라도 됩니다.**
 
 ```
-POST /ai/analyze-video    영상 분석
-POST /ai/verify-place     장소 검증
-POST /ai/extract          슬롯 추출
-POST /ai/rerank           후보 재순위
-POST /ai/compose-course   코스 조합
+POST /v1/analyze-video       영상 분석
+POST /v1/verify-place        장소 검증
+POST /v1/extract             슬롯 추출
+POST /v1/recommend-courses   코스 추천
+POST /v1/embed-places        임베딩 저장
 ```
 
 모든 응답은 동일한 형태를 따릅니다.
@@ -390,8 +393,8 @@ result = self.model.generate(prompt=prompt, schema=ExtractData)
 | 변경 요구사항 | 영향받는 모듈 | 영향받지 않는 모듈 |
 | --- | --- | --- |
 | **Gemini → 로컬 모델 전환** (2단계 계획) | `models/local.py` 추가, `core/` 설정 | `api/`, `services/`, `schemas/`, 백엔드, 프론트 |
-| **프롬프트 수정** (슬롯 추출 정확도 개선) | `services/` 한 파일 | `api/`, `models/`, 백엔드, 프론트 |
-| **지도 API 벤더 교체** (네이버 → 카카오) | `services/verify_place.py`의 지도 호출부 | 응답 스키마, 백엔드, 프론트 |
+| **프롬프트 수정** (재순위 정확도 개선) | `prompts/rerank.py` 한 파일 | `api/`, `services/`, `models/`, 백엔드, 프론트 |
+| **지도 API 벤더 교체** (네이버 → 카카오) | `integrations/map_client.py` | 응답 스키마, 백엔드, 프론트 |
 | **응답에 새 필드 추가** (예: 장소 사진 URL) | `schemas/`, `services/`, 백엔드 저장 로직 | `models/`, `api/` 라우팅 |
 | **AI Server 응답 지연** | AI Server 인스턴스 증설 (stateless라 추가만 하면 됨) | 백엔드, DB, 프론트 |
 | **로컬 LLM 서버 장애** | `models/`가 Gemini로 폴백 | 백엔드는 장애를 인지조차 못 함 |
@@ -421,19 +424,3 @@ KeepGo의 기능은 두 갈래입니다.
 AI Server가 완전히 다운돼도 **후자는 정상 동작합니다.** 백엔드가 자체 DB만으로 처리하기 때문입니다. 만약 AI 로직이 백엔드 안에 있었다면, LLM 호출이 스레드를 점유하면서 보관함 조회 같은 단순 요청까지 함께 느려졌을 것입니다.
 
 ---
-
-### 제출 항목 대응 확인
-
-| 과제 제출 항목 | 문서 위치 |
-| --- | --- |
-| 모듈화 적용 후 아키텍처 다이어그램 (모델 모듈/서비스 명확히 표시) | [1-1](#1-1-서비스-레벨), [1-2](#1-2-ai-server-내부-모듈-구조) |
-| 각 모듈의 책임과 기능, 왜 해당 모듈로 분리했는지 | [2번 전체](#2-ai-server를-분리한-이유), [3번](#3-각-모듈의-책임과-기능) |
-| 모듈 간 인터페이스 (API 명세, 데이터 포맷, 통신 방식) | [4번](#4-모듈-간-인터페이스-설계) |
-| 모듈화로 기대되는 효과와 장점 (개발·운영 측면) | [5번](#5-모듈화로-기대되는-효과) |
-| 서비스 시나리오 부합 근거 (변경 시 영향 범위 구체 사례) | [6번](#6-서비스-시나리오-부합-근거) |
-
-### 비고
-
-- 수집 파이프라인의 비동기 처리(작업 큐·워커)는 별도 설계 사안으로, 이 문서 범위에서 제외했습니다.
-- 엔드포인트 경로(`/ai/` 프리픽스, 버전 표기)는 논의 중이며 확정 시 `docs/wiki_api_design.md`와 함께 갱신합니다.
-- `models/` 계층은 아직 코드에 없습니다. 현재는 `app/clients/gemini_client.py` 형태이며, 구현 시 이 구조로 재편합니다.
