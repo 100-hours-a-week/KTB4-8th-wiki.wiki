@@ -5,6 +5,7 @@
 > [!IMPORTANT]
 > 2026/09/01 최초 작성
 > 2026/09/05 수정 — 재순위·코스 조합을 코스 추천 하나로 통합, 장소 임베딩 저장 추가, 오류 코드 세분화
+> 2026/09/07 수정 — 헬스체크 엔드포인트 안내 추가, 장소 검증 동명 후보 처리를 사용자 선택 요청에서 LLM 자동 선택(신뢰도순 정렬, candidates 목록 유지)으로 변경
 >
 > 본 문서는 「KeepGo」의 API 설계서 입니다.
 
@@ -28,6 +29,9 @@
 | POST | /v1/extract | 사용자 발화에서 슬롯·정성 조건 추출 |
 | POST | /v1/recommend-courses | 후보 장소로 코스 조합·방문 순서·도착 시각 생성 |
 | POST | /v1/embed-places | 장소 요약을 임베딩해 벡터 DB에 저장 |
+
+> [!NOTE]
+> 운영용으로 `GET /health`를 별도 제공합니다. 인스턴스 상태 확인용이라 버전 프리픽스를 붙이지 않고 위 표에도 포함하지 않습니다.
 
 ---
 
@@ -103,7 +107,7 @@ AnalyzeVideoResponse = APIResponse[AnalyzeVideoData]
 > 응답 데이터 : 존재 여부, 장소 후보 목록(장소명·주소·영업시간·좌표)
 
 > [!NOTE]
-> 동명 장소가 여러 곳 검색될 수 있으므로 결과는 항상 목록(`candidates`)으로 반환합니다. 후보가 1건이면 원소 1개, 검색 결과가 없으면 `exists: false` + 빈 목록입니다. 후보가 2건 이상인 경우 사용자에게 선택을 요청합니다.
+> 검증은 백그라운드 동기화 중 호출되어 사용자에게 선택을 요청할 수 없습니다. 동명 후보가 여러 곳 검색되면 `region`·`summary`를 근거로 LLM이 `candidates`를 신뢰도순으로 정렬해 반환하며, 1번째 원소를 자동 채택해 저장합니다. 나머지 후보는 자동 선택이 틀렸을 때 재선택하거나 추후 확인용으로 응답에 그대로 남깁니다. 검색 결과가 없으면 `exists: false` + 빈 목록입니다.
 
 <details>
 <summary>Pydantic 모델 상세보기</summary>
@@ -126,9 +130,9 @@ class PlaceCandidate(BaseModel):
 
 
 class VerifyPlaceData(BaseModel):
-    """장소 검증 결과 모델"""
+    """장소 검증 결과 모델. candidates는 신뢰도순 정렬, 1번째가 자동 채택값"""
     exists: bool = Field(..., description="장소 실존 여부")
-    candidates: List[PlaceCandidate] = Field(..., description="검증된 장소 후보 목록")
+    candidates: List[PlaceCandidate] = Field(..., description="검증된 장소 후보 목록 (신뢰도순, 1번째가 자동 채택값)")
 
 
 VerifyPlaceResponse = APIResponse[VerifyPlaceData]
@@ -419,7 +423,7 @@ AI Server
 }
 ```
 
-응답 예시 (후보 다수 — 사용자 선택 필요)
+응답 예시 (동명 후보 다수 — 신뢰도순 정렬, 1번째가 자동 채택값)
 ```json
 {
   "message": "verify_success",
