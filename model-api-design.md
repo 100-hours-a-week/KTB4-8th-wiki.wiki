@@ -216,9 +216,6 @@ ExtractResponse = APIResponse[ExtractData]
 > [!IMPORTANT]
 > **`available_time` 초과 여부는 코드로 검증하고, 영업시간·휴무일 판단은 LLM이 합니다.** `business_hours`가 자유 문자열이라 코드로 파싱할 수 없기 때문입니다. 원문과 `datetime`을 함께 프롬프트에 넣어 문 닫은 장소를 제외합니다.
 
-> [!NOTE]
-> `places`는 **방문 순서대로 정렬해서** 반환합니다. 별도의 순서 필드를 두지 않습니다.
-
 <details>
 <summary>Pydantic 모델 상세보기</summary>
 
