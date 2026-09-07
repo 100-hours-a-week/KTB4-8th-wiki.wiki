@@ -6,6 +6,7 @@
 > 2026/09/01 최초 작성<br>
 > 2026/09/05 수정 — 재순위·코스 조합을 코스 추천 하나로 통합, 장소 임베딩 저장 추가, 오류 코드 세분화<br>
 > 2026/09/07 수정 — 헬스체크 엔드포인트 안내 추가, 장소 검증 동명 후보 처리를 사용자 선택 요청에서 LLM 자동 선택(신뢰도순 정렬, candidates 목록 유지)으로 변경
+>2026/09/07 수정(amy) - recommend-course에 sequence 필드 추가, 리스트 순서가 방문 순서라는 주석 삭제
 >
 > 본 문서는 「KeepGo」의 API 설계서 입니다.
 
@@ -250,7 +251,8 @@ class RecommendCoursesRequest(BaseModel):
 
 
 class CoursePlace(BaseModel):
-    """코스에 포함된 장소. 리스트 순서가 곧 방문 순서"""
+    """코스에 포함된 장소"""
+    sequence: int = Field(..., description="방문 순서 (1부터 시작)")
     place_id: str = Field(..., description="장소 식별자")
     place_name: str = Field(..., description="장소명")
     travel_minutes: int = Field(..., description="직전 지점에서의 이동 시간(분)")
@@ -533,6 +535,7 @@ AI Server
         "title": "성수 조용한 카페 산책",
         "places": [
           {
+            "sequence": 1,
             "place_id": "p001",
             "place_name": "성수 A카페",
             "travel_minutes": 0,
@@ -541,6 +544,7 @@ AI Server
             "reason": "좌석 간격이 넓고 소음이 적어 조용한 조건에 부합"
           },
           {
+            "sequence": 2,
             "place_id": "p003",
             "place_name": "성수 books",
             "travel_minutes": 8,
