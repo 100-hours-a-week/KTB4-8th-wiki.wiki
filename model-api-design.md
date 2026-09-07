@@ -5,8 +5,7 @@
 > [!IMPORTANT]
 > 2026/09/01 최초 작성<br>
 > 2026/09/05 수정 — 재순위·코스 조합을 코스 추천 하나로 통합, 장소 임베딩 저장 추가, 오류 코드 세분화<br>
-> 2026/09/07 수정 — 헬스체크 엔드포인트 안내 추가, 장소 검증 동명 후보 처리를 사용자 선택 요청에서 LLM 자동 선택(신뢰도순 정렬, candidates 목록 유지)으로 변경  
-> 2026/09/07 수정(amy) - recommend-course에 sequence 필드 추가, 리스트 순서가 방문 순서라는 주석 삭제, 별도의 순서 필드를 두지 않는다는 노트 박스 삭제
+> 2026/09/07 수정 — 헬스체크 엔드포인트 안내 추가, 장소 검증 동명 후보 처리를 사용자 선택 요청에서 LLM 자동 선택(신뢰도순 정렬, candidates 목록 유지)으로 변경, 코스 추천 최대 3개 제한 명시, 행사 기간을 원문 문자열에서 시작일·종료일(analyze-video 추출 → verify-place 웹검색 보완)로 구조화
 >
 > 본 문서는 「KeepGo」의 API 설계서 입니다.
 
@@ -25,14 +24,14 @@
 
 | HTTP Method | 엔드포인트 | 기능 설명 |
 | --- | --- | --- |
-| POST | /v1/analyze-video | 유튜브 쇼츠 영상 분석 (장소명·지역·카테고리·행사기간 추출) |
+| POST | /v1/analyze-video | 유튜브 쇼츠 영상 분석 (장소명·지역·카테고리·행사 시작일·종료일 추출) |
 | POST | /v1/verify-place | 장소 존재 여부·영업시간 검증 및 좌표 조회 |
 | POST | /v1/extract | 사용자 발화에서 슬롯·정성 조건 추출 |
 | POST | /v1/recommend-courses | 후보 장소로 코스 조합·방문 순서·도착 시각 생성 |
 | POST | /v1/embed-places | 장소 요약을 임베딩해 벡터 DB에 저장 |
 
 > [!NOTE]
-> 운영용으로 `GET /health`를 별도 제공합니다. 인스턴스 상태 확인용이라 버전 프리픽스를 붙이지 않고 위 표에도 포함하지 않습니다.
+> 운영용으로 `GET /health`를 별도 제공합니다.
 
 ---
 
@@ -68,10 +67,13 @@ class APIResponse(BaseModel, Generic[T]):
 
 > 요청 데이터 : 영상 URL
 
-> 응답 데이터 : 장소명·지역·카테고리·행사기간·신뢰도·요약
+> 응답 데이터 : 장소명·지역·카테고리·행사 시작일·종료일·신뢰도·요약
 
 > [!NOTE]
 > 영상에서 확인되지 않은 항목은 임의로 채우지 않고 `null`로 반환합니다. `category`(애매하면 "기타")와 `confidence`는 항상 값이 있습니다.
+
+> [!NOTE]
+> `event_start_date`·`event_end_date`는 `category`가 팝업·전시일 때만 채웁니다. 영상에 명확히 나오지 않으면 `null`로 두고, `verify-place`가 웹검색으로 보완합니다.
 
 <details>
 <summary>Pydantic 모델 상세보기</summary>
@@ -87,7 +89,8 @@ class AnalyzeVideoData(BaseModel):
     place_name: Optional[str] = Field(default=None, description="영상에서 확인된 장소명")
     region: Optional[str] = Field(default=None, description="영상에서 확인된 지역")
     category: str = Field(..., description="카테고리 (카페·팝업·전시·맛집·기타)")
-    event_period: Optional[str] = Field(default=None, description="행사 기간")
+    event_start_date: Optional[date] = Field(default=None, description="행사 시작일 (팝업·전시에서 영상에 명확히 나온 경우만)")
+    event_end_date: Optional[date] = Field(default=None, description="행사 종료일 (팝업·전시에서 영상에 명확히 나온 경우만)")
     confidence: float = Field(..., description="추출 결과에 대한 신뢰도")
     summary: Optional[str] = Field(default=None, description="장소 특징 요약, 자연어 1~2문장")
 
@@ -105,10 +108,13 @@ AnalyzeVideoResponse = APIResponse[AnalyzeVideoData]
 
 > 요청 데이터 : 장소명(필수), 지역·요약(선택)
 
-> 응답 데이터 : 존재 여부, 장소 후보 목록(장소명·주소·영업시간·좌표)
+> 응답 데이터 : 존재 여부, 장소 후보 목록(장소명·주소·영업시간·좌표·행사 시작일·종료일)
 
 > [!NOTE]
 > 검증은 백그라운드 동기화 중 호출되어 사용자에게 선택을 요청할 수 없습니다. 동명 후보가 여러 곳 검색되면 `region`·`summary`를 근거로 LLM이 `candidates`를 신뢰도순으로 정렬해 반환하며, 1번째 원소를 자동 채택해 저장합니다. 나머지 후보는 자동 선택이 틀렸을 때 재선택하거나 추후 확인용으로 응답에 그대로 남깁니다. 검색 결과가 없으면 `exists: false` + 빈 목록입니다.
+
+> [!NOTE]
+> `event_start_date`·`event_end_date`가 요청에 비어 있고 `summary`상 기간 한정 행사로 보이면 웹검색으로 종료일을 찾아 채웁니다. 그래도 못 찾으면 `event_period_unresolved: true`로 표시해 사용자 확인이 필요함을 알립니다.
 
 <details>
 <summary>Pydantic 모델 상세보기</summary>
@@ -119,6 +125,8 @@ class VerifyPlaceRequest(BaseModel):
     place_name: str = Field(..., description="검증할 장소명")
     region: Optional[str] = Field(default=None, description="지역 (검색 정확도 보완용)")
     summary: Optional[str] = Field(default=None, description="장소 특징 요약 (검색 정확도 보완용)")
+    event_start_date: Optional[date] = Field(default=None, description="analyze-video가 찾은 행사 시작일 (없으면 null)")
+    event_end_date: Optional[date] = Field(default=None, description="analyze-video가 찾은 행사 종료일 (없으면 null)")
 
 
 class PlaceCandidate(BaseModel):
@@ -128,6 +136,9 @@ class PlaceCandidate(BaseModel):
     business_hours: str = Field(..., description="영업시간")
     lat: float = Field(..., description="위도")
     lng: float = Field(..., description="경도")
+    event_start_date: Optional[date] = Field(default=None, description="확정된 행사 시작일 (기간 한정 행사가 아니면 null)")
+    event_end_date: Optional[date] = Field(default=None, description="확정된 행사 종료일 (기간 한정 행사가 아니면 null)")
+    event_period_unresolved: bool = Field(..., description="기간 한정 행사로 보이나 종료일을 끝내 확인하지 못해 사용자 확인이 필요한지 여부")
 
 
 class VerifyPlaceData(BaseModel):
@@ -208,13 +219,19 @@ ExtractResponse = APIResponse[ExtractData]
 
 > 요청 데이터 : 정성 조건·후보 목록(필수), 선호·외출 가능 시간·카테고리·방문 일시·출발지(선택)
 
-> 응답 데이터 : 코스 목록 (제목 + 방문 순서대로 정렬된 장소 + 총 소요 시간)
+> 응답 데이터 : 코스 목록(최대 3개, 제목 + 방문 순서대로 정렬된 장소 + 총 소요 시간)
 
 > [!NOTE]
 > 후보 압축 → 적합도 판단 → 코스 조합 → 이동 시간·도착 시각 계산 → 조건 검증까지 이 엔드포인트 안에서 처리합니다. 백엔드는 좌표 반경으로 1차 필터링한 후보만 넘기면 됩니다.
 
+> [!NOTE]
+> 서로 다른 코스를 최대 3개까지 구성합니다.
+
 > [!IMPORTANT]
 > **`available_time` 초과 여부는 코드로 검증하고, 영업시간·휴무일 판단은 LLM이 합니다.** `business_hours`가 자유 문자열이라 코드로 파싱할 수 없기 때문입니다. 원문과 `datetime`을 함께 프롬프트에 넣어 문 닫은 장소를 제외합니다.
+
+> [!NOTE]
+> `places`는 **방문 순서대로 정렬해서** 반환합니다. 별도의 순서 필드를 두지 않습니다.
 
 <details>
 <summary>Pydantic 모델 상세보기</summary>
@@ -248,8 +265,7 @@ class RecommendCoursesRequest(BaseModel):
 
 
 class CoursePlace(BaseModel):
-    """코스에 포함된 장소"""
-    sequence: int = Field(..., description="방문 순서 (1부터 시작)")
+    """코스에 포함된 장소. 리스트 순서가 곧 방문 순서"""
     place_id: str = Field(..., description="장소 식별자")
     place_name: str = Field(..., description="장소명")
     travel_minutes: int = Field(..., description="직전 지점에서의 이동 시간(분)")
@@ -267,7 +283,7 @@ class Course(BaseModel):
 
 class RecommendCoursesData(BaseModel):
     """코스 추천 결과 모델"""
-    courses: List[Course] = Field(..., description="조건을 만족하는 코스 목록")
+    courses: List[Course] = Field(..., max_length=3, description="조건을 만족하는 코스 목록 (최대 3개)")
 
 
 RecommendCoursesResponse = APIResponse[RecommendCoursesData]
@@ -403,7 +419,8 @@ AI Server
     "place_name": "농민뜨끈이",
     "region": null,
     "category": "맛집",
-    "event_period": null,
+    "event_start_date": null,
+    "event_end_date": null,
     "confidence": 0.95,
     "summary": "..."
   }
@@ -418,7 +435,9 @@ AI Server
 {
   "place_name": "메가커피",
   "region": null,
-  "summary": "저가 아메리카노로 유명한 프랜차이즈 카페. 테이크아웃 위주고 좌석은 많지 않음."
+  "summary": "저가 아메리카노로 유명한 프랜차이즈 카페. 테이크아웃 위주고 좌석은 많지 않음.",
+  "event_start_date": null,
+  "event_end_date": null
 }
 ```
 
@@ -434,14 +453,20 @@ AI Server
         "address": "서울특별시 성동구 성수동2가 1-1",
         "business_hours": "매일 08:00-22:00",
         "lat": 37.5441,
-        "lng": 127.0560
+        "lng": 127.0560,
+        "event_start_date": null,
+        "event_end_date": null,
+        "event_period_unresolved": false
       },
       {
         "place_name": "메가커피 건대점",
         "address": "서울특별시 광진구 화양동 2-2",
         "business_hours": "매일 09:00-23:00",
         "lat": 37.5401,
-        "lng": 127.0694
+        "lng": 127.0694,
+        "event_start_date": null,
+        "event_end_date": null,
+        "event_period_unresolved": false
       }
     ]
   }
@@ -532,7 +557,6 @@ AI Server
         "title": "성수 조용한 카페 산책",
         "places": [
           {
-            "sequence": 1,
             "place_id": "p001",
             "place_name": "성수 A카페",
             "travel_minutes": 0,
@@ -541,7 +565,6 @@ AI Server
             "reason": "좌석 간격이 넓고 소음이 적어 조용한 조건에 부합"
           },
           {
-            "sequence": 2,
             "place_id": "p003",
             "place_name": "성수 books",
             "travel_minutes": 8,
@@ -592,7 +615,7 @@ AI Server
 | 429 | llm_rate_limited | LLM 한도 초과 |
 | 500 | internal_server_error | 서버 처리 중 오류 발생 |
 | 502 | llm_invalid_response | LLM 응답 스키마 위반 |
-| 502 | map_api_error | 지도 API 호출 실패 (verify-place) |
+| 502 | map_api_error | 지도 API 호출 실패 (verify-place, recommend-courses) |
 | 504 | llm_timeout | LLM 호출 타임아웃 |
 
 ---
@@ -601,5 +624,6 @@ AI Server
 
 - AI Server는 백엔드만 호출하는 내부 서비스입니다. 외부 노출을 막는 방식(네트워크 격리 / 공유 시크릿)은 인프라 구성 시점에 확정합니다.
 - `business_hours`가 자유 문자열이라 영업시간 판단을 LLM이 담당합니다. `verify-place`가 영업시간을 구조화해 반환하도록 바꾸면 코드 검증으로 옮길 수 있습니다.
+- `event_end_date`로 만료 여부를 판정하는 건 AI Server가 아니라 백엔드입니다. 만료는 조회 시점마다 바뀌는 값이라, 백엔드가 1차 필터링(보관함 조회) 때마다 "오늘"과 비교해 계산합니다.
 - 엔드포인트별 타임아웃 — `analyze-video` 120초 / `verify-place` 60초 / `extract` 30초 / `recommend-courses` 90초 / `embed-places` 60초
 - 요청 본문 상한 256KB. `candidates`·`places` 리스트는 각각 최대 50개·100개.
