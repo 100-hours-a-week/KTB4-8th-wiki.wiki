@@ -1,5 +1,7 @@
 # 프론트엔드 기술 검토 및 스택 선정
 
+[Notion](https://app.notion.com/p/PL-_8-chris-3cfa87d8dcd2802f9319d6d1c6924ad6?source=copy_link)
+
 ## 1. 선정 기준
 
 - Google OAuth 로그인 및 로그인 세션 유지
