@@ -23,6 +23,8 @@
 <details>
 <summary>프론트엔드</summary>
 
+- [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
+
 </details>
 
 <details>
