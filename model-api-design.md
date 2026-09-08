@@ -5,7 +5,8 @@
 > [!IMPORTANT]
 > 2026/09/01 최초 작성<br>
 > 2026/09/05 수정 — 재순위·코스 조합을 코스 추천 하나로 통합, 장소 임베딩 저장 추가, 오류 코드 세분화<br>
-> 2026/09/07 수정 — 헬스체크 엔드포인트 안내 추가, 장소 검증 동명 후보 처리를 사용자 선택 요청에서 LLM 자동 선택(신뢰도순 정렬, candidates 목록 유지)으로 변경, 코스 추천 최대 3개 제한 명시, 행사 기간을 원문 문자열에서 시작일·종료일(analyze-video 추출 → verify-place 웹검색 보완)로 구조화
+> 2026/09/07 수정 — 헬스체크 엔드포인트 안내 추가, 장소 검증 동명 후보 처리를 사용자 선택 요청에서 LLM 자동 선택(신뢰도순 정렬, candidates 목록 유지)으로 변경, 코스 추천 최대 3개 제한 명시, 행사 기간을 원문 문자열에서 시작일·종료일(analyze-video 추출 → verify-place 웹검색 보완)로 구조화<br>
+> 2026/09/08 수정 — 벡터 DB를 Pinecone에서 Chroma(임베디드)로 변경, 코스 추천의 `preference` 제거하고 `history_place_ids`(최근 저장 장소 최대 50개, 취향 벡터 계산용) 추가
 >
 > 본 문서는 「KeepGo」의 API 설계서 입니다.
 
@@ -217,7 +218,7 @@ ExtractResponse = APIResponse[ExtractData]
 
 정성 조건과 후보 목록을 받아, 코스 조합·제목·방문 순서·도착 시각까지 생성합니다.
 
-> 요청 데이터 : 정성 조건·후보 목록(필수), 선호·외출 가능 시간·카테고리·방문 일시·출발지(선택)
+> 요청 데이터 : 정성 조건·후보 목록(필수), 최근 저장 목록·외출 가능 시간·카테고리·방문 일시·출발지(선택)
 
 > 응답 데이터 : 코스 목록(최대 3개, 제목 + 방문 순서대로 정렬된 장소 + 총 소요 시간)
 
@@ -226,6 +227,9 @@ ExtractResponse = APIResponse[ExtractData]
 
 > [!NOTE]
 > 서로 다른 코스를 최대 3개까지 구성합니다.
+
+> [!NOTE]
+> `history_place_ids`로 과거 취향을 고려하여 추천에 적용합니다. 비어있으면(신규 사용자 등) `query`만으로 검색합니다.
 
 > [!IMPORTANT]
 > **`available_time` 초과 여부는 코드로 검증하고, 영업시간·휴무일 판단은 LLM이 합니다.** `business_hours`가 자유 문자열이라 코드로 파싱할 수 없기 때문입니다. 원문과 `datetime`을 함께 프롬프트에 넣어 문 닫은 장소를 제외합니다.
@@ -253,11 +257,17 @@ class RecommendCandidate(BaseModel):
     business_hours: str = Field(..., description="영업시간 (원문 문자열)")
 
 
+class HistoryPlace(BaseModel):
+    """과거 저장 장소 (취향 벡터 계산용)"""
+    place_id: str = Field(..., description="장소 식별자")
+    saved_at: date = Field(..., description="저장 일자")
+
+
 class RecommendCoursesRequest(BaseModel):
     """코스 추천 요청 모델"""
     query: str = Field(..., description="정성 조건")
     candidates: List[RecommendCandidate] = Field(..., max_length=50, description="좌표 반경 1차 필터링을 통과한 후보 목록 (최대 50개)")
-    preference: Optional[str] = Field(default=None, description="사용자 선호도 한줄 정리")
+    history_place_ids: List[HistoryPlace] = Field(default_factory=list, max_length=50, description="최근 저장한 장소 목록, 취향 벡터 계산용 (최대 50개)")
     available_time: Optional[AvailableTime] = Field(default=None, description="외출 가능 시간 (3시간·6시간·9시간)")
     category: Optional[str] = Field(default=None, description="카테고리")
     datetime: Optional[str] = Field(default=None, description="방문 날짜·시간대 (영업시간 판단 기준)")
@@ -361,14 +371,14 @@ Backend
         └─ 법정동코드 기준 지역명 ↔ 좌표 변환
 
 AI Server
-  ├─→ Pinecone    (장소 요약 임베딩)
+  ├─ Chroma (임베디드, 프로세스 내)  (장소 요약 임베딩)
   │     ├─ 임베딩 저장 (embed-places)
   │     └─ 정성 조건 기반 후보 압축 (recommend-courses)
   └─→ 지도 API    (좌표·주소 조회, 이동 시간 계산)
 ```
 
 > [!NOTE]
-> Pinecone에 들어가는 것은 **MySQL에서 파생된 검색 인덱스**이지 원본이 아닙니다. `place_id`와 `summary`를 임베딩한 값만 저장하며, 유실되어도 MySQL에서 다시 생성할 수 있습니다. 백엔드는 Pinecone에 직접 접근하지 않습니다.
+> Chroma에 들어가는 것은 **MySQL에서 파생된 검색 인덱스**이지 원본이 아닙니다. `place_id`와 `summary`를 임베딩한 값만 저장하며, 유실되어도 MySQL에서 다시 생성할 수 있습니다. 백엔드는 Chroma에 직접 접근하지 않습니다.
 
 ---
 
@@ -392,7 +402,7 @@ AI Server
 - 사용처: `analyze-video`·`verify-place` 결과 저장, `recommend-courses` 호출 전 좌표 반경 1차 필터링 조회, 챗봇에서 지역명 슬롯을 좌표로 변환(지도 API 대신 자체 DB 우선 조회)
 - AI Server는 직접 접근하지 않습니다. 필요한 데이터는 전부 요청 본문으로 전달받습니다
 
-**Pinecone** (AI Server 소유)
+**Chroma** (AI Server 프로세스에 임베디드로 내장, 별도 서버 아님)
 - 저장 데이터: 장소 요약(`summary`)의 임베딩 벡터 + `place_id`
 - 사용처: `embed-places`로 임베딩을 저장하고, `recommend-courses`에서 정성 조건과 유사한 후보만 남겨 LLM에 넘길 후보 수를 줄임
 - MySQL에서 파생된 검색 인덱스이므로 원본이 아니며, 유실되어도 재생성할 수 있습니다
@@ -539,7 +549,10 @@ AI Server
       "business_hours": "매일 11:00-21:00 (월요일 휴무)"
     }
   ],
-  "preference": "사람 많은 곳을 피하고 오래 앉아 있을 수 있는 곳을 선호",
+  "history_place_ids": [
+    { "place_id": "p010", "saved_at": "2026-08-20" },
+    { "place_id": "p022", "saved_at": "2026-08-25" }
+  ],
   "available_time": "3시간",
   "category": "카페",
   "datetime": "2026-09-06 14:00",
@@ -626,4 +639,4 @@ AI Server
 - `business_hours`가 자유 문자열이라 영업시간 판단을 LLM이 담당합니다. `verify-place`가 영업시간을 구조화해 반환하도록 바꾸면 코드 검증으로 옮길 수 있습니다.
 - `event_end_date`로 만료 여부를 판정하는 건 AI Server가 아니라 백엔드입니다. 만료는 조회 시점마다 바뀌는 값이라, 백엔드가 1차 필터링(보관함 조회) 때마다 "오늘"과 비교해 계산합니다.
 - 엔드포인트별 타임아웃 — `analyze-video` 120초 / `verify-place` 60초 / `extract` 30초 / `recommend-courses` 90초 / `embed-places` 60초
-- 요청 본문 상한 256KB. `candidates`·`places` 리스트는 각각 최대 50개·100개.
+- 요청 본문 상한 256KB. `candidates`·`places`·`history_place_ids` 리스트는 각각 최대 50개·100개·50개.
