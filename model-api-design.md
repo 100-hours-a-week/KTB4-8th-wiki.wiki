@@ -6,7 +6,7 @@
 > 2026/09/01 최초 작성<br>
 > 2026/09/05 수정 — 재순위·코스 조합을 코스 추천 하나로 통합, 장소 임베딩 저장 추가, 오류 코드 세분화<br>
 > 2026/09/07 수정 — 헬스체크 엔드포인트 안내 추가, 장소 검증 동명 후보 처리를 사용자 선택 요청에서 LLM 자동 선택(신뢰도순 정렬, candidates 목록 유지)으로 변경, 코스 추천 최대 3개 제한 명시, 행사 기간을 원문 문자열에서 시작일·종료일(analyze-video 추출 → verify-place 웹검색 보완)로 구조화<br>
-> 2026/09/08 수정 — 벡터 DB를 Pinecone에서 Chroma(임베디드)로 변경, 코스 추천의 `preference` 제거하고 `history_place_ids`(최근 저장 장소 최대 50개, 취향 벡터 계산용) 추가
+> 2026/09/08 수정 — 벡터 DB를 Pinecone에서 Chroma(임베디드)로 변경, `preference`를 슬롯 추출·코스 추천에서 모두 제거하고 코스 추천에 `history_place_ids`(최근 저장 장소 최대 50개, 취향 벡터 계산용) 추가
 >
 > 본 문서는 「KeepGo」의 API 설계서 입니다.
 
@@ -161,17 +161,13 @@ VerifyPlaceResponse = APIResponse[VerifyPlaceData]
 
 > 요청 데이터 : 발화, 오늘 날짜, 이전 슬롯 상태(필수), 이전 정성 조건(선택)
 
-> 응답 데이터 : 갱신된 슬롯, 정성 조건, 봇 메시지, 선호
+> 응답 데이터 : 갱신된 슬롯, 정성 조건, 봇 메시지
 
 > [!NOTE]
 > 슬롯 내부 요소는 전부 String이며 `null` 값이 될 수 있습니다. 단 `available_time`은 정해진 세 값(`"3시간"`·`"6시간"`·`"9시간"`) 중 하나만 가질 수 있습니다.
 
-> [!IMPORTANT]
-> **`query`와 `preference`는 다른 값입니다.**
-> - `query` — **이번 발화**에서 추출한 정성 조건. 이번 추천에 직접 적용되는 필터 (예: `"조용한"`)
-> - `preference` — **대화 전체에서 누적된 사용자 성향**을 한 줄로 정리한 값. 이번 발화에 없어도 이전 턴들에서 드러난 취향이 유지됨 (예: `"사람 많은 곳을 피하고 오래 앉아 있을 수 있는 곳을 선호"`)
->
-> 첫 턴에는 누적된 성향이 없으므로 `preference`는 `null`이 될 수 있습니다. 이 값은 `recommend-courses`로 그대로 전달되며 `null`을 허용합니다.
+> [!NOTE]
+> `query`는 이전 턴의 `query`와 이번 발화를 종합해 **현재 유효한 내용만** 재작성합니다(모순·철회된 표현은 제거). 슬롯 외 조건은 이 값 하나로 관리하며, 사용자의 과거 취향은 `recommend-courses`의 `history_place_ids`로 별도 반영합니다.
 
 <details>
 <summary>Pydantic 모델 상세보기</summary>
@@ -204,7 +200,6 @@ class ExtractData(BaseModel):
     slot: Slots = Field(..., description="누적 갱신된 슬롯 값")
     query: str = Field(..., description="정성 조건")
     bot_message: str = Field(..., description="사용자에게 보여줄 응답 문구")
-    preference: Optional[str] = Field(default=None, description="사용자 선호도 한줄 정리")
 
 
 ExtractResponse = APIResponse[ExtractData]
@@ -518,8 +513,7 @@ AI Server
       "category": "카페"
     },
     "query": "조용한",
-    "bot_message": "성수에서 토요일에 조용한 카페 위주로 3시간 코스 찾아볼게요.",
-    "preference": "사람 많은 곳을 피하고 오래 앉아 있을 수 있는 곳을 선호"
+    "bot_message": "성수에서 토요일에 조용한 카페 위주로 3시간 코스 찾아볼게요."
   }
 }
 ```
