@@ -79,7 +79,7 @@ AI Server
 | --- | --- | --- |
 | YouTube Data API | Backend | 콘텐츠 수집은 Backend 책임입니다. AI Server는 영상 참조 정보를 입력으로 받습니다 |
 | MySQL | Backend | AI Server는 업무 데이터를 소유하지 않습니다. 후보 데이터는 Backend가 조회해 전달합니다 |
-| 역지오코딩 (AI-007) | Backend | 출발지 GPS → 행정동 변환은 사용자 요청 처리 흐름에 속합니다 |
+| 역지오코딩 (AI-007), 확인 필요 | Backend | 출발지 GPS → 행정동 변환은 사용자 요청 처리 흐름에 속합니다 |
 
 
 ---
