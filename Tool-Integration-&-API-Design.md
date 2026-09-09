@@ -512,18 +512,10 @@ LLM이 생성한 텍스트가 임의의 외부 호출이나 DB 조회로 이어�
 
 `models/base.py`의 `InferenceModel` 계약을 지키는 한 서비스 로직은 한 줄도 바뀌지 않습니다. 폴백(로컬 실패 시 Gemini 호출)도 `models/` 안에서 끝나므로 Backend는 전환 사실조차 알 필요가 없습니다.
 
-**만약 계층을 나누지 않았다면** `services/`의 5개 파일이 각각 Gemini SDK를 직접 호출하고 있어서, 전환할 때마다 5개 파일을 전부 수정하고 폴백 로직을 5번 중복 구현하며 회귀 테스트를 전 범위로 다시 돌려야 했을 것입니다.
 
 ### 8-2) 새로운 외부 API 추가
 
-**케이스 A — 기존 기능의 다른 공급자** (지도 API 네이버 → 카카오)
-
-```
-integrations/map_client.py 내부 구현 교체 + core/config.py 설정
-→ services/ 이하 변경 없음
-```
-
-**케이스 B — 새로운 종류의 외부 서비스** (예: 검증용 웹검색 API)
+**케이스 A — 새로운 종류의 외부 서비스** (예: 검증용 웹검색 API)
 
 ```
 추가:   integrations/search_client.py
@@ -533,13 +525,20 @@ integrations/map_client.py 내부 구현 교체 + core/config.py 설정
 
 새 클라이언트도 `core/`의 타임아웃·재시도·레이트리밋·비용로깅을 그대로 적용받습니다. **호출 관리 정책을 다시 구현하지 않아도 되는 것**이 이 구조의 핵심 이점입니다.
 
-**케이스 C — 새로운 엔드포인트** (예: 리뷰 요약)
-
+**케이스 B — 사용자 작업을 대행하는 외부 서비스** (예: 생성된 코스를 구글 캘린더에 등록)
+ 
 ```
-추가:      api/summarize_review.py, services/summarize_review.py,
-           prompts/summarize_review.py, schemas/summarize_review.py
-변경 없음: 기존 엔드포인트 전부, models/, integrations/
+추가:   integrations/calendar_client.py
+        services/register_schedule.py, api/register_schedule.py, schemas/
+재사용: core/resilience.py 정책, core/config.py 키 관리
 ```
+ 
+기존 외부 호출은 전부 읽기였으나 이 경우는 쓰기입니다. 두 가지가 달라집니다.
+ 
+| 항목 | 처리 |
+| --- | --- |
+| 재시도 | 타임아웃 후 재시도 시 일정이 중복 생성될 수 있으므로, **5-3절 기본 재시도 정책을 적용하지 않습니다.** 멱등 키를 쓰거나 재시도 없이 실패 반환합니다 |
+| 자격증명 | 우리 API 키가 아니라 사용자 OAuth 토큰입니다. Backend가 요청에 실어 전달하고 **AI Server는 저장하지 않습니다** |
 
 ### 8-3) 확장 시 지켜야 할 규칙
 
