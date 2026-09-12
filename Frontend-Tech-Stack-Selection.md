@@ -54,6 +54,18 @@ dnd-kit은 기본 코스 저장 흐름을 구현한 이후의 고도화 범위�
 
 ## 4. 핵심 기술 결정
 
+```text
+Next.js App Router
+└─ React로 화면 구성
+   ├─ TypeScript: 개발 단계의 타입 검사
+   ├─ Zod: 실행 중 들어온 데이터 검사
+   ├─ React Hook Form: 폼 값·오류·제출 상태
+   ├─ TanStack Query: 서버가 원본인 데이터
+   └─ Zustand: 저장 전 초안 등 클라이언트 전역 상태
+
+AI 추천: Fetch → ReadableStream → SSE 이벤트 파싱 → React UI 갱신
+```
+
 ### 4.1 React와 Next.js App Router
 
 React와 Next.js는 대체 관계가 아니다. React는 UI를 만드는 라이브러리이고, Next.js는 React 위에 라우팅·렌더링·레이아웃·로딩 및 오류 경계를 제공하는 애플리케이션 프레임워크다.
