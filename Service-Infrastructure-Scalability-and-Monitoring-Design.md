@@ -152,7 +152,7 @@ kanana-1.5-8b, qwen3-8b, qwen3-14b, midm-2.0-base(전부 int4 양자화) 4개 �
 | 코스 조합·제목 생성 | `/recommend-courses` 내부 2단계 | 동기 | qwen3-8b-int4 | 규칙 기반 조합(6단계 5-6절) | `recommend-courses` 전체 SLO에 포함 |
 | 장소 검증 | `/verify-place` | **비동기** (6단계 문서 2-2절: 배치성·지연 허용) | qwen3-30b-a3b-int4 (미검증, 3-4절) | Gemini | p95 15초 / p99 18초(8-4절) |
 | 영상 분석 | `/analyze-video` | 비동기 | Gemini (유지) | 재처리 큐 | p95 50초 / p99 56초(8-4절) |
-| `/embed-places` | 10초(6단계 5-2절, Gemini 임베딩 API 배치 호출 기준) | **8초** | **9초** | 1초 |
+| 임베딩 | `/embed-places` | 비동기 | Gemini 임베딩 API(6단계 문서 2-2절 확정) | — | p95 8초 / p99 9초(8-4절) |
 
 ---
 
