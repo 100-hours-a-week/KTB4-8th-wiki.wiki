@@ -48,6 +48,7 @@
 - [[ [AI] 서비스 아키텍처 모듈화|Service-Architecture-Modularization]]
 - [[ [AI] 표준화된 도구 통합 및 외부 API 활용 설계 (MCP 등)|Tool-Integration-&-API-Design]]
 - [[ [AI] 서비스 인프라 확장성과 모니터링 설계 |Service-Infrastructure-Scalability-and-Monitoring-Design]]
+- [[ [AI] 멀티스텝 파이프라인 설계 |AI-pipeline-design]]
 
 </details>
 
