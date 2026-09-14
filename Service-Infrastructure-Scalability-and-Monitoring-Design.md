@@ -228,7 +228,7 @@ RunPod A5000($0.16/h) 기준 무중단(24/7)·하루 8시간·트리거 기반(�
 | 모델 가중치 | 이미지에 포함하지 않고 컨테이너 시작 시 Hugging Face Hub에서 내려받아 RunPod Network Volume에 캐싱 |
 | 레지스트리 | Docker Hub (Private Repository) |
 | 헬스체크 | vLLM `/health` → RunPod readiness 체크 |
-| 태그 | rowan님 ECR 태그 정책과 동일 원칙 — Git commit SHA, `latest` 미사용 |
+| 태그 | Git commit SHA, `latest` 미사용 |
 | **네트워크 인증** | AI API ↔ RunPod GPU 엔드포인트 사이에 공유 비밀키(Bearer 토큰) 헤더를 강제합니다. GPU 엔드포인트를 인증 없는 공개 URL로 두지 않습니다 |
 
 ### 5-7) 매니지드 추론 API를 검토했지만 채택하지 않은 이유
