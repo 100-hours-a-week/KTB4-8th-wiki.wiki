@@ -72,7 +72,7 @@ AI Server
 | `POST /v1/verify-place` | Gemini (검증) | 배치성, 지연 허용 |
 | `POST /v1/extract` | Gemini (텍스트) | **실시간, 지연 민감** |
 | `POST /v1/recommend-courses` | Chroma (검색) + Gemini (재순위·조합) + 지도 API (이동시간) | **실시간, 지연 민감** |
-| `POST /v1/embed-places` | 임베딩 모델(허깅페이스 로컬 모델 vs 제미나이 임베딩 api 선택해야됨) + Chroma (저장) | 배치성, 지연 허용 |
+| `POST /v1/embed-places` | 임베딩 모델(제미나이 임베딩 api) + Chroma (저장) | 배치성, 지연 허용 |
 
 > [!NOTE]
 > 배치성·지연 허용 엔드포인트(`analyze-video`, `embed-places`)는 인프라 설계에서 `ai-worker` 컨테이너가, 실시간·지연 민감 엔드포인트(`extract`, `recommend-courses`)는 `ai-api` 컨테이너가 처리하도록 프로세스가 분리되어 있습니다. 이 표의 배치/실시간 구분은 코드 배포 단위로도 그대로 실현됩니다. 그래서 배치성 작업이 오래 걸려도 실시간 경로의 요청 처리 슬롯을 빼앗지 않습니다.
