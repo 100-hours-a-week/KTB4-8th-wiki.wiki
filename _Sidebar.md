@@ -43,13 +43,13 @@
 <details>
 <summary>인공지능</summary>
 
-- [[ [1][AI] 모델 API 설계|model-api-design]]
-- [[ [2][AI] 모델 추론 성능 최적화|Model-Inference-Performance-Optimization]]
-- [[ [3][AI] 서비스 아키텍처 모듈화|Service-Architecture-Modularization]]
-- [[ [4][AI] 멀티스텝 파이프라인 설계 |AI-pipeline-design]]
-- [[ [5][AI] RAG 설계 |Retrieval-augmentation-design]]
-- [[ [6][AI] 표준화된 도구 통합 및 외부 API 활용 설계 (MCP 등)|Tool-Integration-&-API-Design]]
-- [[ [7][AI] 서비스 인프라 확장성과 모니터링 설계 |Service-Infrastructure-Scalability-and-Monitoring-Design]]
+- [[[1][AI] 모델 API 설계|model-api-design]]
+- [[[2][AI] 모델 추론 성능 최적화|Model-Inference-Performance-Optimization]]
+- [[[3][AI] 서비스 아키텍처 모듈화|Service-Architecture-Modularization]]
+- [[[4][AI] 멀티스텝 파이프라인 설계 |AI-pipeline-design]]
+- [[[5][AI] RAG 설계 |Retrieval-augmentation-design]]
+- [[[6][AI] 표준화된 도구 통합 및 외부 API 활용 설계 (MCP 등)|Tool-Integration-&-API-Design]]
+- [[[7][AI] 서비스 인프라 확장성과 모니터링 설계 |Service-Infrastructure-Scalability-and-Monitoring-Design]]
 
 </details>
 
