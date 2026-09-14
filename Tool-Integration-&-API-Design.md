@@ -196,7 +196,7 @@ flowchart TD
 | --- | --- | --- |
 | Backend ↔ AI Server | 내부 HTTP · JSON | 컨테이너 네트워크 내부 통신입니다. Pydantic 스키마로 계약을 고정하며, 디버깅이 단순하고 현재 트래픽에서 충분합니다 |
 | AI Server ↔ Gemini | HTTPS (SDK) | 벤더가 제공하는 방식입니다 |
-| AI Server ↔ vLLM (2단계) (gpu 대여 어디서 할지 정하기) | HTTP · OpenAI 호환 | vLLM 규격입니다. GPU 서버를 독립적으로 재시작·교체할 수 있습니다 |
+| AI Server ↔ vLLM (2단계) | HTTP · OpenAI 호환 | vLLM 규격입니다. GPU 서버를 독립적으로 재시작·교체할 수 있습니다 |
 | `retrieval/` ↔ Chroma | 함수 호출 (임베디드) | 별도 프로세스가 없어 네트워크 홉이 발생하지 않습니다 |
 | AI Server ↔ 지도 API | HTTPS | 벤더가 제공하는 방식입니다 |
 
