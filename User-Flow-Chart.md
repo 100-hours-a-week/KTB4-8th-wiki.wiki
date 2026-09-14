@@ -23,39 +23,47 @@ KeepGo의 사용자 행동, 화면 이동, 시스템 처리와 예외 분기를 
 ## 3. 전체 서비스 흐름
 
 ```mermaid
-flowchart TD
-    serviceEntry(["KeepGo 진입"])
-    hasSession{"유효한 로그인 세션?"}
-    googleConsent["Google 로그인과 YouTube 권한 동의"]
-    authSuccess{"인증과 권한 동의 성공?"}
-    syncContent["YouTube 좋아요 동기화"]
-    analyzeContent["AI 장소·이벤트 후보 추출"]
-    verifyPlace["Place 검증과 사용자 확인"]
-    personalStorage["개인 보관함 저장"]
-    exploreContent["목록·필터·지도 탐색"]
-    enterConditions["지역·날짜·시간·카테고리 입력"]
-    streamCourse["SSE 코스 추천"]
-    reviewCourse["후보 확인과 방문 순서 편집"]
-    saveCourse["코스 보관함 저장"]
-    executionSupport["공유·알림·랭킹 활용"]
-    authFailure["취소·미동의·오류 안내"]
+flowchart TB
+    subgraph topFlow [" "]
+        direction LR
+        serviceEntry(["KeepGo 진입"])
+        hasSession{"유효한 로그인 세션?"}
+        googleConsent["Google 로그인과 YouTube 권한 동의"]
+        syncContent["YouTube 좋아요 동기화"]
+        analyzeContent["AI 장소·이벤트 후보 추출"]
+        verifyPlace["Place 검증과 사용자 확인"]
 
-    serviceEntry --> hasSession
-    hasSession -->|"아니오"| googleConsent
-    hasSession -->|"예"| syncContent
-    googleConsent --> authSuccess
-    authSuccess -->|"아니오"| authFailure
+        serviceEntry --> hasSession
+        hasSession -->|"아니오"| googleConsent
+        hasSession -->|"예"| syncContent
+        googleConsent -->|"성공"| syncContent
+        syncContent --> analyzeContent --> verifyPlace
+    end
+
+    authFailure["취소·미동의·인증 오류 안내"]
+
+    subgraph bottomFlow [" "]
+        direction RL
+        personalStorage["개인 보관함 저장"]
+        exploreContent["목록·필터·지도 탐색"]
+        enterConditions["지역·날짜·시간·카테고리 입력"]
+        streamCourse["SSE 코스 추천"]
+        reviewCourse["후보 확인과 방문 순서 편집"]
+        saveCourse["코스 보관함 저장"]
+
+        personalStorage --> exploreContent --> enterConditions
+        enterConditions --> streamCourse --> reviewCourse --> saveCourse
+    end
+
+    executionSupport["공유·알림·랭킹 활용"]
+
+    googleConsent -->|"취소·미동의·실패"| authFailure
     authFailure -->|"다시 시도"| googleConsent
-    authSuccess -->|"예"| syncContent
-    syncContent --> analyzeContent
-    analyzeContent --> verifyPlace
     verifyPlace --> personalStorage
-    personalStorage --> exploreContent
-    exploreContent --> enterConditions
-    enterConditions --> streamCourse
-    streamCourse --> reviewCourse
-    reviewCourse --> saveCourse
     saveCourse --> executionSupport
+
+    style topFlow fill:transparent,stroke:transparent
+    style bottomFlow fill:transparent,stroke:transparent
 ```
 
 ### 성공 기준
@@ -90,8 +98,8 @@ flowchart TD
     syncResult{"동기화 성공?"}
     syncFailure["실패 원인과 다시 시도 표시"]
     hasNewContent{"신규 콘텐츠 있음?"}
-    noNewContent["신규 콘텐츠 없음과 동기화 시각 표시"]
     startAnalysis["항목별 AI 분석 시작"]
+    noNewContent["신규 콘텐츠 없음과 동기화 시각 표시"]
     analysisResult{"분석 결과 상태"}
     analysisSuccess["장소·이벤트 후보 표시"]
     analysisPartial["성공 항목과 실패 항목 분리 표시"]
@@ -114,8 +122,8 @@ flowchart TD
     syncResult -->|"아니오"| syncFailure
     syncFailure -->|"다시 시도"| startSync
     syncResult -->|"예"| hasNewContent
-    hasNewContent -->|"아니오"| noNewContent
     hasNewContent -->|"예"| startAnalysis --> analysisResult
+    hasNewContent -->|"아니오"| noNewContent
     analysisResult -->|"전체 성공"| analysisSuccess
     analysisResult -->|"부분 성공"| analysisPartial
     analysisResult -->|"전체 실패"| analysisFailure
@@ -346,18 +354,35 @@ flowchart TD
 ### SSE 상태 전이
 
 ```mermaid
-stateDiagram-v2
-    [*] --> idle
-    idle --> connecting: 추천 요청
-    connecting --> streaming: 연결 성공
-    connecting --> failed: 연결 실패
-    streaming --> streaming: progress 또는 candidate
-    streaming --> completed: completed
-    streaming --> failed: error 또는 비정상 종료
-    streaming --> cancelled: 사용자 중단
-    failed --> connecting: 수동 재시도
-    cancelled --> idle: 조건 유지
-    completed --> [*]
+flowchart TD
+    streamStart(("시작"))
+    idle["idle"]
+    connecting["connecting"]
+    streaming["streaming"]
+    receiveEvent["progress 또는 candidate 수신"]
+    failed["failed"]
+    cancelled["cancelled"]
+    completed["completed"]
+    streamFinish(("종료"))
+
+    streamStart --> idle
+    idle -->|"추천 요청"| connecting
+    connecting -->|"연결 성공"| streaming
+    connecting -->|"연결 실패"| failed
+
+    streaming --> receiveEvent
+    receiveEvent -->|"다음 이벤트 대기"| streaming
+
+    streaming -->|"error 또는 비정상 종료"| failed
+    streaming -->|"사용자 중단"| cancelled
+    streaming -->|"completed 수신"| completed
+
+    failed -->|"수동 재시도"| connecting
+    cancelled -->|"조건 유지"| idle
+    completed --> streamFinish
+
+    failed ~~~ cancelled
+    cancelled ~~~ completed
 ```
 
 ### 프론트엔드가 유지할 상태
