@@ -60,7 +60,7 @@ AI Server
 | 도구/서비스 | 호출 모듈 | 역할 | 호출 목적 | 상태 |
 | --- | --- | --- | --- | --- |
 | Gemini API | `models/gemini.py` | 상용 멀티모달·텍스트 모델 | 영상 분석, 슬롯 추출, 후보 재순위, 코스 조합·제목 생성 | 사용 |
-| 지도 API | `integrations/map_client.py` | 좌표·주소 조회, 이동시간 계산 | `verify-place` 좌표 확정, `recommend-courses` 이동시간 | **선정 예정**(네이버/카카오 후보, 8-4절 결정 기준·시점 참고 — 아직 "사용 중"인 벤더가 없습니다) |
+| 지도 API | `integrations/map_client.py` | 좌표·주소 조회, 이동시간 계산 | `verify-place` 좌표 확정, `recommend-courses` 이동시간 | GoogleMap API |
 | Chroma | `retrieval/chroma_store.py` | 임베디드 벡터 DB | 장소 요약 임베딩 저장, 정성 조건 기반 후보 압축 | 사용 |
 | 로컬 LLM 서버 (vLLM) | `models/local.py` | 자체 모델 서빙 | `extract`·`recommend-courses` 추론 대체 | 2단계 |
 
