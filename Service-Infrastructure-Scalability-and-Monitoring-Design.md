@@ -150,9 +150,9 @@ kanana-1.5-8b, qwen3-8b, qwen3-14b, midm-2.0-base(전부 int4 양자화) 4개 �
 | 슬롯 추출 | `/extract` | 동기 | **재검토 중** — 1차 목표 qwen3-30b-a3b(3-5절), 실패 시 qwen3-14b 통일안, 현재 확정값은 qwen3-8b-int4 | Gemini | p95 13초(8-4절) — 15초는 6단계 문서 5-2절의 모델 호출 타임아웃이지 SLO가 아님 |
 | 후보 재순위 | `/recommend-courses` 내부 1단계 | 동기 | qwen3-8b-int4 (재순위·조합 같은 인스턴스) | Chroma 유사도 순서(6단계 5-6절) | `recommend-courses` 전체 SLO에 포함 |
 | 코스 조합·제목 생성 | `/recommend-courses` 내부 2단계 | 동기 | qwen3-8b-int4 | 규칙 기반 조합(6단계 5-6절) | `recommend-courses` 전체 SLO에 포함 |
-| 장소 검증 | `/verify-place` | **비동기** (6단계 문서 2-2절: 배치성·지연 허용) | qwen3-8b-int4 | Gemini | |
-| 영상 분석 | `/analyze-video` | 비동기 | Gemini (유지) | 재처리 큐 | |
-| 임베딩 | `/embed-places` | 비동기 | 결정 필요(6단계 문서 2-2절 TODO) | — | |
+| 장소 검증 | `/verify-place` | **비동기** (6단계 문서 2-2절: 배치성·지연 허용) | qwen3-30b-a3b-int4 (미검증, 3-4절) | Gemini | p95 15초 / p99 18초(8-4절) |
+| 영상 분석 | `/analyze-video` | 비동기 | Gemini (유지) | 재처리 큐 | p95 50초 / p99 56초(8-4절) |
+| 임베딩 | `/embed-places` | 비동기 | 결정 필요(6단계 문서 2-2절 TODO) | — | 모델 확정 후 정의(8-4절) |
 
 ---
 
