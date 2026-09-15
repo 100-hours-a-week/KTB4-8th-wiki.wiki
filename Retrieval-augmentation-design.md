@@ -77,7 +77,7 @@ flowchart LR
 
 ## 3-2) 임베딩 모델 선택
 
-| Task type | Qwen3-Embedding-8B (DENSE) | gemini-embedding-001 (DENSE) |
+| Task type | Qwen3-Embedding-8B | gemini-embedding-001 |
 | --- | --- | --- |
 | Bitext Mining (13) | 80.89 | 79.28 |
 | Classification (43) | 74.00 | 71.82 |
