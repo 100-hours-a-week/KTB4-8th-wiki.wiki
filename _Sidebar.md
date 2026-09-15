@@ -51,6 +51,7 @@
 - [[ [AI] 5단계: RAG 설계 |Retrieval-augmentation-design]]
 - [[ [AI] 6단계: 표준화된 도구 통합 및 외부 API 활용 설계 (MCP 등)|Tool-Integration-&-API-Design]]
 - [[ [AI] 7단계: 서비스 인프라 확장성과 모니터링 설계 |Service-Infrastructure-Scalability-and-Monitoring-Design]]
+- [[ [AI] 8단계: 최종 통합 설계 및 회고 |Final-integration]]
 
 </details>
 
