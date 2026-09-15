@@ -77,7 +77,7 @@ flowchart LR
 
 ## 3-2) 임베딩 모델 선택
 
-| Task type | Qwen3-Embedding-8B | gemini-embedding-001 |
+| Task type | Qwen3-Embedding-8B (DENSE) | gemini-embedding-001 (DENSE) |
 | --- | --- | --- |
 | Bitext Mining (13) | 80.89 | 79.28 |
 | Classification (43) | 74.00 | 71.82 |
@@ -93,7 +93,7 @@ flowchart LR
 
 - 오픈 소스 모델 중 높은 성능을 가지고 있는 Qwen3-Embedding-8B와 Gemini를 쓰는 환경에서 사용하기 좋은 gemini-embedding-001과 mteb 성능 비교 표이다.
 - 우리 서비스에서는 검색인 Retrieval를 주로 보면 되고, 부가적으로 Reranking과 STS를 보면 된다.
-- Qwen3-Embedding-8B 모델이 점수가 약간 더 높지만, 인프라 전체는 AWS 기반이어도 AI 파트는 이미 Gemini API를 쓰고 있어 같은 생태계에 있는 gemini-embedding-001을 사용하기 용이하다.
+- Qwen3-Embedding-8B 모델의 점수가 약간 더 높지만, 인프라 전체는 AWS 기반이어도 AI 파트는 이미 Gemini API를 쓰고 있어 같은 생태계에 있는 gemini-embedding-001을 쓰는 이점이 더 커서 이 모델을 선택했다.
 - 자체 서버로 Qwen3를 서빙하려면 GPU를 상시 기동해야 해 고정비가 발생하고, 지금 트래픽 규모에서는 이 비용이 API 호출 비용보다 커 콜드스타트 문제까지 떠안는 게 손해다. 트래픽이 손익분기점을 넘으면 상시 기동이 오히려 경제적이면서 콜드스타트 문제도 자연히 해소되므로, 그 시점에 서버를 구축해 Qwen3로 마이그레이션할 예정이다.
 
 ## 3-3) 검색
