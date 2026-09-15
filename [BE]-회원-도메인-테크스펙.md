@@ -1,3 +1,7 @@
+# 요약
+
+
+
 # **배경 (Background)**
 
 - 프로젝트 목표
@@ -150,13 +154,6 @@
             - ‘진행 중’ → ‘완료’: outing_guide 테이블에 분석 결과로 추출된 장소와 이벤트 저장
             - ‘실패’ → ‘진행 중’: AI 서버로 영상 분석 요청 전송
     - 분석한 영상, 분석한 영상의 분석 결과 등에 대한 캐시 테이블 필요
-
-## 기술 스택 (Technology Stack)
-
-- Backend: Java(25) Spring
-- Database: MySQL
-- Cache: Redis, MongoDB
-- Asynchronous Task Queue: RabbitMQ
 
 # **이외 고려사항들 (Other Considerations) (Optional)**
 
