@@ -1,7 +1,8 @@
 # 요약
 
-OAuth(구글) + JWT
-API 5개
+- OAuth(구글) + JWT
+- 회원 도메인: API 5개
+- 회원 도메인 포함 4개의 도메인 결정
 
 # **배경 (Background)**
 
