@@ -22,7 +22,7 @@
 
 # 1. 범위와 결론
 
-본 문서는 **AI Server(ai-api·ai-worker)가 트래픽 증가와 모델 서빙 전환에 어떻게 확장되는지**를 다룹니다.
+본 문서는 **AI Server(ai-api·backend-worker)가 트래픽 증가와 모델 서빙 전환에 어떻게 확장되는지**를 다룹니다.
 
 EC2·VPC·RDS·보안그룹 등 인프라 전반은 **인프라 담당(rowan)이 별도로 설계·소유**하며, 이 문서는 그 설계를 재정의하거나 수치를 가져다 쓰지 않습니다. 다만 AI 파트가 자신의 워크로드에 필요한 복제본 수·GPU 풀·공유 상태·네트워크 계약·관측성 계약을 명시하는 것은 이 문서의 책임입니다. 인프라팀의 실측 트래픽 수치를 그대로 쓰지 않더라도 **우리 워크로드 가정과 그 가정에서 나온 계산식**은 이 문서 안에서 제시합니다(7장).
 
@@ -245,7 +245,7 @@ GPU를 직접 빌리는 방식(RunPod) 외에, 모델 호스팅 자체를 맡기
 
 ```mermaid
 flowchart TD
-    AIAPI["ai-api / ai-worker · 1개<br/>models/base.py InferenceModel 인터페이스"]
+    AIAPI["ai-api / backend-worker · 1개<br/>models/base.py InferenceModel 인터페이스"]
 
     AIAPI -->|"상시: recommend-courses, verify-place"| RT["RunPod A5000 24GB · vLLM<br/>Qwen3-8B-int4 · 1대 · 24/7"]
     AIAPI -->|"고성능(재검토): extract"| BATCH["RunPod/Modal 서버리스<br/>Qwen3-30B-A3B-int4 · scale-to-zero"]
@@ -283,8 +283,8 @@ flowchart TD
     HPGPU -.->|장애·콜드스타트 초과 시| GEM
 
     API1 --> QUEUE["작업 큐<br/>멱등 키 포함"]
-    QUEUE --> W1["ai-worker #1"]
-    QUEUE --> Wn["ai-worker #N<br/>queue depth 기준 확장"]
+    QUEUE --> W1["backend-worker #1"]
+    QUEUE --> Wn["backend-worker #N<br/>queue depth 기준 확장"]
     W1 --> RTPOOL
     W1 -.->|재시도 소진 시| DLQ[("DLQ")]
 
@@ -306,10 +306,10 @@ flowchart TD
 | 대상 | 확장 입력 | 축소 입력 | 보호 장치 |
 | --- | --- | --- | --- |
 | AI API | RPS, 동시 요청 수, p95/p99, 요청 대기 시간 | 저부하 지속 시간(예: 10분) | 최소 2개(목표 운영 시), readiness 체크 통과 후 트래픽 편입, graceful drain(SIGTERM 후 진행 중 요청 완료까지 대기) |
-| ai-worker | **queue depth, 가장 오래 기다린 작업의 대기 시간(oldest-job-age)** — CPU 아님 | 대기열이 비어 있는 상태 지속 | DLQ, 멱등 키, 최대 재시도 횟수 |
+| backend-worker | **queue depth, 가장 오래 기다린 작업의 대기 시간(oldest-job-age)** — CPU 아님 | 대기열이 비어 있는 상태 지속 | DLQ, 멱등 키, 최대 재시도 횟수 |
 | GPU pool | vLLM 대기 요청 수, KV cache 사용률, GPU 메모리, TTFT(첫 토큰까지 시간), 처리 토큰/초 | 지속 저부하 | warm replica 유지 수, cooldown, 최대 GPU 수 |
 
-**ai-worker를 CPU가 아니라 queue depth로 확장하는 이유**는, worker의 실제 병목이 CPU 연산이 아니라 "처리를 기다리는 작업이 쌓이는 것"이기 때문입니다. CPU 기준으로 확장을 걸면 큐가 쌓이고 있어도 CPU는 한가해 보여 확장이 트리거되지 않습니다. 이는 6단계 문서 5-5절이 지적한 "지연에 관대한 호출이 지연에 민감한 호출을 죽이는" 문제의 worker 버전입니다.
+**backend-worker를 CPU가 아니라 queue depth로 확장하는 이유**는, worker의 실제 병목이 CPU 연산이 아니라 "처리를 기다리는 작업이 쌓이는 것"이기 때문입니다. CPU 기준으로 확장을 걸면 큐가 쌓이고 있어도 CPU는 한가해 보여 확장이 트리거되지 않습니다. 이는 6단계 문서 5-5절이 지적한 "지연에 관대한 호출이 지연에 민감한 호출을 죽이는" 문제의 worker 버전입니다.
 
 ### 7-2) 필요 GPU 수 계산식
 
@@ -394,7 +394,7 @@ GPU pool 확장은 7-2절 계산식과 별개로 **10장의 비용 상한**에 �
 | 작업 큐 | **Redis Streams** | SQS·RabbitMQ 같은 별도 제품을 새로 들이지 않고, 5-8절(6단계 문서)부터 이미 쓰는 Redis 안에서 큐까지 처리합니다. Consumer Group으로 멱등 처리·재시도·가시성 timeout을 구현할 수 있어 7-4절 요구사항을 충족합니다 |
 | Redis 운영 형태 | **Self-hosted 단일 인스턴스**(파일럿), Managed Redis는 목표 구조에서 재검토 | 지금은 AI 파트 예산 안에서 새 매니지드 서비스 비용을 추가하지 않습니다. TTL·메모리 상한을 설정해 무한정 커지지 않게 합니다. Redis에 두는 상태는 성격이 둘로 갈립니다 — 캐시·예산 카운터·서킷 상태는 **유실돼도 재계산 가능**하므로 백업 없이 두고(6단계 문서 5-8절 캐시 원칙), 작업 큐(Streams)·DLQ는 **AOF와 Backend 실패 작업 테이블로 이중 보호**합니다(7-4-1절). 어느 쪽이든 업무 데이터의 정본은 Backend라, Redis 장애가 서비스 중단으로 이어지지 않습니다 |
 | GPU pool 라우터 | **GPU 대수에 따라 3단계로 전환** — 아래 표 | round-robin은 GPU 1대일 때만 적합합니다. 요청 길이·KV cache·대기열이 GPU마다 달라지면, 단순 순환은 이미 포화된 GPU에 계속 요청을 보낼 수 있습니다 |
-| ai-api / ai-worker 실행 환경 | **결정 보류 — 인프라팀과 조율** | 1장 경계대로 컴퓨트 실행 환경(ECS·EKS·EC2+Docker Compose 등)은 인프라팀 소관입니다. AI 파트가 요구하는 조건만 명시합니다: 무상태 컨테이너, 수평 확장 가능, `/health` readiness 엔드포인트 제공. rowan님의 V1 설계가 이미 Docker Compose 기반이므로, 목표 구조 전환 시점에는 그 기반 위에서 오토스케일링 그룹으로 확장하는 경로가 가장 자연스럽습니다 |
+| ai-api / backend-worker 실행 환경 | **결정 보류 — 인프라팀과 조율** | 1장 경계대로 컴퓨트 실행 환경(ECS·EKS·EC2+Docker Compose 등)은 인프라팀 소관입니다. AI 파트가 요구하는 조건만 명시합니다: 무상태 컨테이너, 수평 확장 가능, `/health` readiness 엔드포인트 제공. rowan님의 V1 설계가 이미 Docker Compose 기반이므로, 목표 구조 전환 시점에는 그 기반 위에서 오토스케일링 그룹으로 확장하는 경로가 가장 자연스럽습니다 |
 
 | GPU 대수 | 라우팅 방식 |
 | --- | --- |
@@ -418,7 +418,7 @@ Traces:  OpenTelemetry SDK → OTLP → trace sampling (Alloy)    → Grafana Cl
 
 | 신호 | 노출 주체 | 수집 위치 | 전송 |
 | --- | --- | --- | --- |
-| Metrics | ai-api·ai-worker·vLLM `/metrics`(Prometheus 포맷) | AI Server 쪽 Alloy(자기 프로세스), GPU 쪽 Alloy(vLLM) | remote_write → Grafana Cloud Metrics |
+| Metrics | ai-api·backend-worker·vLLM `/metrics`(Prometheus 포맷) | AI Server 쪽 Alloy(자기 프로세스), GPU 쪽 Alloy(vLLM) | remote_write → Grafana Cloud Metrics |
 | Logs | 구조화 로그(6단계 6-5절 마스킹 원칙 적용) | 각 프로세스에서 직접 | loki.write → Grafana Cloud Loki |
 | Traces | OpenTelemetry SDK가 발행하는 `trace_id` 기반 스팬 | 각 프로세스에서 직접 | OTLP → Grafana Cloud Tempo |
 
@@ -442,7 +442,7 @@ Traces:  OpenTelemetry SDK → OTLP → trace sampling (Alloy)    → Grafana Cl
 
 ### 8-3) 트레이스와 로그
 
-- **OpenTelemetry trace**: `trace_id` 하나로 `ai-api → ai-worker → vLLM/Gemini` 호출 사슬을 연결합니다. 실패가 어느 구간에서 발생했는지 로그를 뒤지지 않고 트레이스 한 번으로 추적합니다.
+- **OpenTelemetry trace**: `trace_id` 하나로 `ai-api → backend-worker → vLLM/Gemini` 호출 사슬을 연결합니다. 실패가 어느 구간에서 발생했는지 로그를 뒤지지 않고 트레이스 한 번으로 추적합니다.
 - **구조화 로그**: 6단계 문서 6-5절의 마스킹 원칙(GPS·영상 URL·모델 응답 원문의 보존 기간·마스킹)을 그대로 적용해 Loki에 적재합니다.
 
 ### 8-4) SLO와 알림을 구분합니다
