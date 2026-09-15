@@ -60,7 +60,7 @@ AI Server
 | 도구/서비스 | 호출 모듈 | 역할 | 호출 목적 | 상태 |
 | --- | --- | --- | --- | --- |
 | Gemini API | `models/gemini.py` | 상용 멀티모달·텍스트 모델 | 영상 분석, 슬롯 추출, 후보 재순위, 코스 조합·제목 생성 | 사용 |
-| 지도 API | `integrations/map_client.py` | 좌표·주소 조회, 이동시간 계산 | `verify-place` 좌표 확정, `recommend-courses` 이동시간 | GoogleMaps API (확정 x, 국내 지도 api로 변경 가능성 있음) |
+| 지도 API | `integrations/map_client.py` | 좌표·주소 조회, 이동시간 계산 | `verify-place` 좌표 확정, `recommend-courses` 이동시간 | 네이버 지도 API (확정 x, 국내 지도 api로 변경 가능성 있음) |
 | Chroma | `retrieval/chroma_store.py` | 임베디드 벡터 DB | 장소 요약 임베딩 저장, 정성 조건 기반 후보 압축 | 사용 |
 | 로컬 LLM 서버 (vLLM) | `models/local.py` | 자체 모델 서빙 | `extract`·`recommend-courses` 추론 대체 | 2단계 |
 
@@ -254,7 +254,7 @@ integrations/
 └── map_client.py    좌표·주소 조회, 이동시간 계산
 ```
 
-지도 벤더는 Google Maps API가 유력하지만 아직 확정되지 않았으므로 호출부를 한 파일로 제한합니다. 확정되면 이 파일 안의 구현체와 core/config.py의 API 키 설정값만 채워 넣으면 되고, services/ 쪽 호출부는 바뀌지 않습니다.
+지도 벤더는 네이버 지도 API가 유력하지만 아직 확정되지 않았으므로 호출부를 한 파일로 제한합니다. 확정되면 이 파일 안의 구현체와 core/config.py의 API 키 설정값만 채워 넣으면 되고, services/ 쪽 호출부는 바뀌지 않습니다.
 
 **`retrieval/` — 벡터 검색**
 
@@ -699,7 +699,7 @@ Backend:   integrations/calendar_client.py 추가 — 사용자 OAuth 토큰 보
 
 | 결정 대상 | 후보 | 평가 기준 | 결정 시점 | 결정 전 임시 정책 |
 | --- | --- | --- | --- | --- |
-| 지도 API 벤더 | GoogleMaps API | 좌표·지오코딩 정확도, 경로·이동시간 품질, QPS 제한, 단가, 약관 | `map_client.py` 구현 전 (4-4절) | 실제 사용자 요청은 반드시 한 벤더만 사용 — 테스트 중에도 두 벤더를 섞어 쓰지 않음 |
+| 지도 API 벤더 | 네이버 지도 API | 좌표·지오코딩 정확도, 경로·이동시간 품질, QPS 제한, 단가, 약관 | `map_client.py` 구현 전 (4-4절) | 실제 사용자 요청은 반드시 한 벤더만 사용 — 테스트 중에도 두 벤더를 섞어 쓰지 않음 |
 | 임베딩 모델 | 로컬(허깅페이스) / Gemini 임베딩 API | 한국어 검색 품질, 비용, 지연, 운영 부담 | `embed-places` 구현 전 (2-2절) | 캐시·저장 키에 모델 버전을 포함해, 나중에 모델을 바꿔도 이전 임베딩과 섞이지 않게 함 |
 | GPU 제공처·vLLM 운영 방식 | RunPod / Modal 등 | 고정비, GPU 가용성, 모니터링 역량 | 2단계(V2) 전환 전 | 7단계 문서에서 파일럿 기준으로는 RunPod으로 잠정 확정 (재검토 가능) |
 | 역지오코딩 담당 경계 (AI-007) | Backend 처리 여부 | 사용자 요청 흐름과 데이터 소유권 | API 계약 확정 전 | 현재는 Backend 책임으로 가정(2-3절) |
