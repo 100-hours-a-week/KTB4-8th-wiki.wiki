@@ -3,7 +3,7 @@
 - 프로젝트 목표
     - v1에 해당하는 기능들을 전부 완전하게 제공하는 MVP 시스템 개발
 - 관련 자료
-    - https://www.figma.com/design/eAuD7RHqmgFbhMREL6HDQm/8%EC%A1%B0-figma?node-id=14015-3364&m=draw
+    - [8조비빔면 화면 정의서](https://www.figma.com/design/eAuD7RHqmgFbhMREL6HDQm/8%EC%A1%B0-figma?node-id=14015-3364&m=draw)
 
 # **목표가 아닌 것 (Non-goals) (Optional)**
 
