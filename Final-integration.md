@@ -24,7 +24,7 @@ flowchart LR
 
     subgraph AISRV["AI Server"]
         AIAPI["ai-api<br/>extract, recommend-courses"]
-        AIW["ai-worker<br/>analyze-video, verify-place, embed-places"]
+        AIW["Backend-worker<br/>analyze-video, verify-place, embed-places"]
         VDB[("Chroma")]
         AIAPI --> VDB
         AIW --> VDB
