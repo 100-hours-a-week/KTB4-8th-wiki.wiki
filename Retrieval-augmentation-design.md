@@ -1,6 +1,10 @@
 작성일 : 2026년 9월 13일
 작성자 : hayes.yu, amy.kim
 
+> [!IMPORTANT]
+> 2026/09/13 최초 작성<br>
+> 2026/09/15 수정 — 임베딩 모델 선택 근거(3-2) 추가
+
 ## 목차
 ---
 1. [데이터 흐름도](#1-데이터-흐름도)
@@ -71,7 +75,28 @@ flowchart LR
 - Chroma 컬렉션에 벡터와 함께 `place_id`를 메타데이터로 저장하여, 검색 시 사용자가 저장한 장소로 범위를 제한
 - 임베딩 추가, 수정, 삭제 엔드포인트로 인덱스를 관리하고, 검색 시점에도 Backend가 전달한 `place_id` 목록으로 범위를 한 번 더 제한
 
-## 3-2) 검색
+## 3-2) 임베딩 모델 선택
+
+| Task type | Qwen3-Embedding-8B (DENSE) | gemini-embedding-001 (DENSE) |
+| --- | --- | --- |
+| Bitext Mining (13) | 80.89 | 79.28 |
+| Classification (43) | 74.00 | 71.82 |
+| Clustering (16) | 57.65 | 54.59 |
+| Instruction Reranking (3) | 10.06 | 5.18 |
+| Multilabel Classification (5) | 28.66 | 29.16 |
+| Pair Classification (11) | 86.40 | 83.63 |
+| **Reranking (6)** | **65.63** | **65.58** |
+| **Retrieval (18)** | **70.88** | **67.71** |
+| **STS (16)** | **81.08** | **79.40** |
+
+> 2026-09-15 기준 [MTEB 리더보드](https://huggingface.co/spaces/mteb/leaderboard)에서 조회한 값입니다.
+
+- 오픈 소스 모델 중 높은 성능을 가지고 있는 Qwen3-Embedding-8B와 Gemini를 쓰는 환경에서 사용하기 좋은 gemini-embedding-001과 mteb 성능 비교 표이다.
+- 우리 서비스에서는 검색인 Retrieval를 주로 보면 되고, 부가적으로 Reranking과 STS를 보면 된다.
+- Qwen3-Embedding-8B 모델이 점수가 약간 더 높지만, 인프라 전체는 AWS 기반이어도 AI 파트는 이미 Gemini API를 쓰고 있어 같은 생태계에 있는 gemini-embedding-001을 사용하기 용이하다.
+- 자체 서버로 Qwen3를 서빙하려면 GPU를 상시 기동해야 해 고정비가 발생하고, 지금 트래픽 규모에서는 이 비용이 API 호출 비용보다 커 콜드스타트 문제까지 떠안는 게 손해다. 트래픽이 손익분기점을 넘으면 상시 기동이 오히려 경제적이면서 콜드스타트 문제도 자연히 해소되므로, 그 시점에 서버를 구축해 Qwen3로 마이그레이션할 예정이다.
+
+## 3-3) 검색
 
 ```python
 # retrieval/chroma_store.py
@@ -88,7 +113,7 @@ candidates = collection.query(
 - 이번 대화에서만 유효한 조건(`query`)과 과거 이력 기반 취향을 함께 반영
 - 취향 벡터는 저장하지 않고 매 요청마다 계산하여, 사용자가 장소를 삭제해도 다음 추천에 즉시 반영
 
-## 3-3) 모델 통합
+## 3-4) 모델 통합
 
 - 벡터 검색 결과는 리랭킹 프롬프트에 후보 목록 형태로 삽입
 
