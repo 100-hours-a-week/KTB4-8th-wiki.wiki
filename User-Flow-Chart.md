@@ -22,6 +22,8 @@ KeepGo의 사용자 행동, 화면 이동, 시스템 처리와 예외 분기를 
 
 > 이 버전 구분은 백엔드 요구사항 문서의 `현재·MVP·후속` 표기와 함께 통일해야 한다.
 
+AI Server는 모든 버전에서 완성된 JSON을 Backend에 반환한다. V2·V3의 SSE는 Backend→Frontend 구간에 적용하며 AI 토큰 스트리밍은 하지 않는다.
+
 ## 3. 전체 서비스 흐름
 
 ```mermaid
@@ -386,9 +388,11 @@ flowchart TD
 
 | 버전 | 챗봇 대화 | 코스 추천 | 프론트엔드 처리 |
 | --- | --- | --- | --- |
-| V1 | 일반 HTTP·JSON | 일반 HTTP·JSON | 로딩 후 완성된 응답 표시 |
-| V2 | SSE 우선 도입(예정) | HTTP·JSON 유지(예정) | 채팅 스트림 상태 추가 |
-| V3 | SSE | SSE | 채팅·추천 스트림을 각각 관리 |
+| V1 | 일반 HTTP·JSON | 작업 생성·상태 및 결과 조회(HTTP·JSON) | 채팅은 완성 응답, 추천은 폴링 후 결과 표시 |
+| V2 | Backend→Frontend SSE | V1 방식 유지 | 채팅 요청의 접수·처리·완료 상태 추가 |
+| V3 | Backend→Frontend SSE | Backend→Frontend SSE | 채팅·추천 스트림을 각각 관리 |
+
+AI Server는 `/extract`와 `/recommend-courses`의 완성된 JSON을 Backend에 반환한다. SSE는 Backend가 요청 상태와 최종 결과를 Frontend에 전달하는 방식이며, 봇 메시지를 토큰 단위로 생성하는 스트리밍은 아니다.
 
 V1의 두 경로는 형태가 다르다. API 명세 초안 기준으로 정리하면 다음과 같다.
 
@@ -405,7 +409,7 @@ V1의 두 경로는 형태가 다르다. API 명세 초안 기준으로 정리�
 ```text
 요청 전송
 → 요청 성공?
-→ 처리 상태 표시   ← V1: 로딩·단계 문구 / SSE: 서버 진행 이벤트
+→ 처리 상태 표시   ← V1: 로딩·폴링 상태 / SSE: Backend 상태 이벤트
 → 결과 수신        ← V1: 완성된 JSON / SSE: 완료 이벤트
 → 후보 수 확인
 → 후보 선택
@@ -420,7 +424,7 @@ V1의 두 경로는 형태가 다르다. API 명세 초안 기준으로 정리�
 flowchart TD
     recommendEntry(["코스 추천 진입"])
     enterPrompt["빠른 시작 또는 메시지 입력"]
-    chatStream["봇 응답 대기 표시 (V2부터 스트림 증분 표시)"]
+    chatStream["봇 응답 대기 표시 (V2부터 접수·처리 상태 표시)"]
     extractIntent["의도와 추천 조건 추출"]
     showConditionCard["지역·날짜·시간·카테고리 확인"]
     conditionsValid{"필수 조건 충족?"}
@@ -499,7 +503,7 @@ flowchart TD
 
 ### SSE 상태 전이 (V2 챗봇 · V3 추천)
 
-> 아래 상태 전이는 SSE로 전환한 경로에 적용한다. V2에서 챗봇 대화, V3에서 코스 추천이 이 전이를 따르며, V1은 `idle → pending → success/error/cancelled`만 사용한다. 이벤트 이름과 종료 조건은 전환 전 API 명세에서 확정하며 `progress`·`candidate`·`completed`는 현재 권장 초안이다.
+> 아래 상태 전이는 SSE로 전환한 경로에 적용한다. V2에서 챗봇 대화, V3에서 코스 추천이 이 전이를 따르며, V1은 `idle → pending → success/error/cancelled`만 사용한다. AI Server는 완성된 JSON을 반환하므로 채팅 토큰 증분은 없다. 이벤트 이름과 종료 조건은 전환 전 API 명세에서 확정한다.
 
 ```mermaid
 flowchart TD
@@ -507,14 +511,14 @@ flowchart TD
     idle["idle"]
     connecting["connecting"]
     streaming["streaming"]
-    receiveEvent["진행 이벤트 수신 (초안: progress·candidate)"]
+    receiveEvent["상태 또는 결과 이벤트 수신"]
     failed["failed"]
     cancelled["cancelled"]
     completed["completed"]
     streamFinish(("종료"))
 
     streamStart --> idle
-    idle -->|"추천 요청"| connecting
+    idle -->|"요청 시작"| connecting
     connecting -->|"연결 성공"| streaming
     connecting -->|"연결 실패"| failed
 
@@ -536,9 +540,9 @@ flowchart TD
 ### 프론트엔드가 유지할 상태
 
 - 확정 전 추천 조건과 검증 오류
-- 챗봇 요청 상태와 수신 중인 봇 메시지 (V2부터 스트림 연결 상태 포함)
+- 챗봇 요청 상태와 완료된 봇 메시지 (V2부터 스트림 연결·처리 상태 포함)
 - 추천 작업 식별자와 진행 상태, 결과 만료 시각 (V3부터 스트림 연결 상태 포함)
-- 누적 진행 메시지와 후보 코스
+- 누적 처리 상태와 V3 후보 코스
 - 선택한 후보와 저장 전 편집 초안 (V2)
 - 경로 재계산 버전과 마지막 성공 결과 (V2)
 
@@ -722,7 +726,38 @@ flowchart TD
 | 공유 | 생성, 초대, 항목 연결, 역할별 관리 | 서버 권한 검증, 개인 원본과 공유 관계 분리 |
 | 알림·랭킹 | 알림 이동, 랭킹 탐색과 저장 | 삭제 대상 처리, 순위 기준 설명 가능성 |
 
-## 13. 셀프 리뷰
+## 13. 미확정 정책
+
+다음 항목은 플로우의 분기 자체를 바꿀 수 있으므로 기획·백엔드·AI 팀과 확정해야 한다. 우선순위 순서다.
+
+1. **추천 후보 풀의 정의** — 분석된 장소 전체인지, 사용자가 보관함에 저장한 장소인지. 백엔드 BR-RECOMMEND-002와 AI 문서는 "저장한 장소"로 적고 있어 현재 플로우와 어긋난다. 용어와 함께 확정한다.
+2. Access Token의 브라우저 저장 방식과 재발급 트리거 (Bearer 토큰·만료 시간·재발급 endpoint는 API 명세 초안에서 확인됨)
+3. OAuth callback, 성공·실패·재동의 redirect 경로
+4. 회원당 Google 계정 하나를 보장하는 DB·API 정책
+5. 지도 조회의 반경 또는 영역 규격 (초안은 좌표 기준)
+6. V2 챗봇 SSE·V3 추천 SSE의 endpoint와 이벤트, 완료·실패·취소 계약
+7. 사용자 중단 시 Spring·AI 작업의 취소 범위와 재요청 멱등성 기준
+8. 추천 결과가 0개·1개일 때 내려줄 사유 코드
+9. 코스 편집 및 경로 재계산 API
+10. V1·V2·V3의 알림·랭킹·공유 범위
+11. AI 분석 결과를 자동 저장할지 사용자 확인 뒤 저장할지
+12. 사용자가 YouTube 링크를 직접 입력해 분석하는 기능의 지원 여부와 버전
+13. 지난 이벤트 자동 삭제 시점과 복구 정책
+
+다음 항목은 결정되어 미확정 목록에서 제외한다.
+
+- 지도 공급자 (네이버 지도)
+- Next.js Node 컨테이너 사용
+- 챗봇 대화·코스 추천의 통신 방식 (V1 HTTP·JSON → V2 챗봇 SSE → V3 추천 SSE)
+- 초기 사용자 데이터의 조회 구성 (프론트엔드 훅에서 묶어 단일 형태로 노출)
+- V1 코스 추천의 응답 방식 (작업 생성 후 결과 조회, 중단 요청 별도)
+- 공통 응답·오류 형식 (data 래퍼, 커서 페이지네이션, Problem Details + `code`)
+- 원본 영상 표시 방식 (V1 링크 이동, V2 썸네일 후 이동, 앱 내 임베드 제외)
+- 추천 결과가 비었을 때의 보완 방식 (V1은 조건 완화 제안, 외부 인기 장소는 V3 검토)
+- 복수 Google 계정 지원 여부 (V1은 1계정)
+- V1 초기 스냅샷 팝업 여부 (제외)
+
+## 14. 셀프 리뷰
 
 | 항목 | 확인 내용 |
 | --- | --- |
@@ -732,4 +767,3 @@ flowchart TD
 | 정상·예외 시나리오 | 로딩, 빈 결과, 부분 성공, 실패, 중단, 재시도와 접근 불가를 포함했다. |
 | 문서 간 일관성 | 장소, 이벤트, 코스, 저장 관계, 이벤트 상태와 역할 명칭을 요구사항·API·ERD에서 동일하게 사용해야 한다. |
 | 구현 가능성 | V1·V2·V3 흐름을 구분하고, 확정되지 않은 API URL이나 상태값을 임의로 만들지 않았다. |
-
