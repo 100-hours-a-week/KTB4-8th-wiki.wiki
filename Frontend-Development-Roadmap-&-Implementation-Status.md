@@ -128,8 +128,9 @@ Prototype은 실제 백엔드 개발 전에 다음 항목을 검증하기 위해
 - 관심사 선택 및 가입 완료
 - 기존 사용자의 온보딩 생략 처리
 
-<img width="1251" height="775" alt="가입" src="https://github.com/user-attachments/assets/ed1074c2-4d24-4609-8c44-8f7c5f060c44" />
-<img width="2085" height="775" alt="온보딩" src="https://github.com/user-attachments/assets/79af643e-5e37-4593-88bb-48aaaa514c00" />
+<img width="626" height="388" alt="가입_2" src="https://github.com/user-attachments/assets/d7cf3033-79fc-465b-8cba-cb3497354268" />
+<img width="1043" height="388" alt="온보딩_2" src="https://github.com/user-attachments/assets/11cd517a-24e3-480a-b64f-705388b70e59" />
+
 
 > Google 로그인 진입부터 최초 사용자 온보딩 완료까지의 흐름입니다. 현재는 실제 Google OAuth 대신 프로토타입용 계정 선택 및 권한 동의 화면으로 구현했습니다.
 
@@ -143,7 +144,7 @@ Prototype은 실제 백엔드 개발 전에 다음 항목을 검증하기 위해
 - 장소 및 이벤트 상세 화면
 - 장소 및 이벤트 보관
 
-<img width="1251" height="775" alt="유튜브 좋아요 불러오기" src="https://github.com/user-attachments/assets/2c69ef45-30f1-497e-9f07-f18b88134e45" />
+<img width="626" height="388" alt="좋아요 불러오기_2" src="https://github.com/user-attachments/assets/ecaf47ca-3a11-49ba-a47f-a73ddee5e7dd" />
 
 
 > Mock API를 이용해 분석 시작, 진행, 완료 상태를 재현했습니다. 실제 YouTube 데이터는 아직 연동하지 않았습니다.
@@ -157,8 +158,7 @@ Prototype은 실제 백엔드 개발 전에 다음 항목을 검증하기 위해
 - 추천 코스 후보 목록
 - 코스 상세 및 방문 순서
 - 추천 코스 보관함 저장
-
-<img width="2502" height="776" alt="코스추천" src="https://github.com/user-attachments/assets/e742245f-468a-4f0a-8bf1-91829cb7039c" />
+<img width="1251" height="388" alt="코스추천_2" src="https://github.com/user-attachments/assets/a663ce3f-0b16-487c-8f76-1af7d6a13cae" />
 
 > 지역, 날짜, 외출 가능 시간과 카테고리를 입력하고 추천 코스를 확인하는 흐름입니다. 현재 추천 결과는 프로토타입용 더미 데이터입니다.
 
@@ -173,7 +173,8 @@ Prototype은 실제 백엔드 개발 전에 다음 항목을 검증하기 위해
 - 로그아웃
 - Google 및 YouTube 연동 상태 확인
 
-<img width="1251" height="775" alt="V1 주요기능" src="https://github.com/user-attachments/assets/8c8e5280-ef92-469a-9929-47d0ffb49c1c" />
+<img width="1043" height="388" alt="주요기능_3" src="https://github.com/user-attachments/assets/94b22ce1-2091-4ecd-80d6-bdec181d4004" />
+
 
 
 > 보관함, 지도, 홈, 코스 추천, 마이페이지로 구성된 모바일 웹의 주요 화면입니다.
